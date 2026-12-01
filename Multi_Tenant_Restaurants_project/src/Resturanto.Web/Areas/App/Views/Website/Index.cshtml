@@ -1,0 +1,110 @@
+@model WebsiteSettingsViewModel
+@{
+    ViewData["Title"] = "Website";
+    var publicUrl = $"/r/{Model.Slug}";
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Storefront</div>
+        <h1 class="page__title">Public website</h1>
+        <div class="page__sub">Customize your restaurant's public menu page and let guests place takeaway or delivery orders.</div>
+    </div>
+    <div class="page__actions">
+        @if (Model.IsPublished)
+        {
+            <a class="btn btn--primary" href="@publicUrl" target="_blank" rel="noopener">
+                <i data-lucide="external-link" class="sm"></i>
+                View live page
+            </a>
+        }
+        else
+        {
+            <span class="pill pill--amber">Draft · not public yet</span>
+        }
+    </div>
+</div>
+
+@if (Model.ActiveBranchCount == 0)
+{
+    <div class="alert alert--info section">
+        <i data-lucide="alert-triangle"></i>
+        <div>
+            <strong>No active branch found.</strong>
+            <div class="small muted">Guests can only open your public page when at least one branch is open.</div>
+        </div>
+    </div>
+}
+
+<div style="max-width:760px">
+    <form asp-action="Index" method="post" class="card">
+        <div class="card__body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
+
+            <div class="stack">
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" asp-for="RestaurantName"></label>
+                        <input class="control" asp-for="RestaurantName" />
+                        <span class="field-error" asp-validation-for="RestaurantName"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Slug">Public URL slug</label>
+                        <input class="control mono" asp-for="Slug" placeholder="my-restaurant" />
+                        <div class="tiny muted">Address: <span class="mono">/r/@Model.Slug</span></div>
+                        <span class="field-error" asp-validation-for="Slug"></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Description">Tagline / short description <span class="opt">(optional)</span></label>
+                    <input class="control" asp-for="Description" placeholder="Wood-fired grill & fresh Egyptian plates" />
+                    <span class="field-error" asp-validation-for="Description"></span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" asp-for="PrimaryColor"></label>
+                        <div class="row" style="gap:var(--s-2)">
+                            <input class="control mono" asp-for="PrimaryColor" maxlength="7" />
+                        </div>
+                        <span class="field-error" asp-validation-for="PrimaryColor"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="SecondaryColor"></label>
+                        <div class="row" style="gap:var(--s-2)">
+                            <input class="control mono" asp-for="SecondaryColor" maxlength="7" />
+                        </div>
+                        <span class="field-error" asp-validation-for="SecondaryColor"></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="AboutText">About us <span class="opt">(optional)</span></label>
+                    <textarea class="control" asp-for="AboutText" rows="3" placeholder="Tell guests about your kitchen, story, or opening hours."></textarea>
+                    <span class="field-error" asp-validation-for="AboutText"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="ContactInfo">Contact info <span class="opt">(optional)</span></label>
+                    <input class="control" asp-for="ContactInfo" placeholder="Hotline: 19000 · Open daily 12:00 – 01:00" />
+                    <span class="field-error" asp-validation-for="ContactInfo"></span>
+                </div>
+
+                <label class="row" style="gap:var(--s-2);cursor:pointer">
+                    <input type="checkbox" asp-for="IsPublished" />
+                    <span>Publish website at <span class="mono">@publicUrl</span></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="card__foot row" style="justify-content:flex-end">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                Save settings
+            </button>
+        </div>
+    </form>
+</div>

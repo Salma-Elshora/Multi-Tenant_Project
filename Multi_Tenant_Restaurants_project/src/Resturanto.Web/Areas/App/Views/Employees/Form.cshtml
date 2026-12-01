@@ -1,0 +1,124 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit team member" : "Add team member";
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Team</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>@(Model.IsEdit ? "Edit" : "New")</span>
+        </div>
+        <h1 class="page__title">@(Model.IsEdit ? "Edit team member" : "Add team member")</h1>
+        <div class="page__sub">
+            @(Model.IsEdit
+                ? "Change the role or the branches this person can operate."
+                : "You set the first password and share it with them directly. No email is sent.")
+        </div>
+    </div>
+</div>
+
+<div style="max-width:720px">
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.MembershipId : null)"
+          method="post"
+          class="card">
+        <div class="card__body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label class="label" asp-for="FullName"></label>
+                    <input class="control" asp-for="FullName" placeholder="Nour Hassan" autofocus />
+                    <span class="field-error" asp-validation-for="FullName"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Email"></label>
+                    <input class="control" asp-for="Email" type="email" placeholder="nour@restaurant.test"
+                           readonly="@(Model.IsEdit ? "readonly" : null)" />
+                    <span class="field-error" asp-validation-for="Email"></span>
+                    @if (Model.IsEdit)
+                    {
+                        <span class="hint">The sign-in email cannot be changed here.</span>
+                    }
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Phone">Phone <span class="opt">(optional)</span></label>
+                    <input class="control" asp-for="Phone" placeholder="+20 100 000 0000" />
+                    <span class="field-error" asp-validation-for="Phone"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Role"></label>
+                    <select class="control" asp-for="Role"
+                            asp-items="@(new SelectList(Resturanto.Business.Services.EmployeeService.Roles))">
+                    </select>
+                    <span class="field-error" asp-validation-for="Role"></span>
+                </div>
+
+                @if (!Model.IsEdit)
+                {
+                    <div class="field span-2">
+                        <label class="label" asp-for="Password"></label>
+                        <input class="control" asp-for="Password" type="password" autocomplete="new-password" />
+                        <span class="field-error" asp-validation-for="Password"></span>
+                        <span class="hint">At least 8 characters, including a number.</span>
+                    </div>
+                }
+
+                @if (Model.IsEdit)
+                {
+                    <div class="field">
+                        <label class="label">Status</label>
+                        <label class="check">
+                            <input type="checkbox" asp-for="IsActive" />
+                            <span>This person can sign in</span>
+                        </label>
+                    </div>
+                }
+            </div>
+
+            <hr class="divider" />
+
+            <div class="field">
+                <label class="label">Branches</label>
+                <p class="hint" style="margin:0 0 var(--s-2)">
+                    Cashiers, waiters and kitchen staff work in the branches you tick.
+                    Managers and accountants always see the whole restaurant.
+                </p>
+
+                @if (Model.Branches.Count == 0)
+                {
+                    <div class="alert alert--info">
+                        <i data-lucide="building-2"></i>
+                        <div>There are no active branches yet.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row-wrap" style="gap:var(--s-3)">
+                        @foreach (var branch in Model.Branches)
+                        {
+                            <label class="check" style="min-width:180px">
+                                <input type="checkbox" name="BranchIds" value="@branch.BranchId"
+                                       checked="@(Model.BranchIds.Contains(branch.BranchId))" />
+                                <span>@branch.Name</span>
+                            </label>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card__foot row" style="justify-content:flex-end">
+            <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                @(Model.IsEdit ? "Save changes" : "Create account")
+            </button>
+        </div>
+    </form>
+</div>

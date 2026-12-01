@@ -1,0 +1,162 @@
+@model EmployeeListViewModel
+@{
+    ViewData["Title"] = "Team";
+    var canAdd = Model.Limits.CanAdd;
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">People</div>
+        <h1 class="page__title">Team</h1>
+        <div class="page__sub">Everyone who can sign in to this restaurant, and what they are allowed to do.</div>
+    </div>
+    <div class="page__actions">
+        @if (canAdd)
+        {
+            <a class="btn btn--primary" asp-action="Create">
+                <i data-lucide="user-plus" class="sm"></i>
+                Add team member
+            </a>
+        }
+        else
+        {
+            <button class="btn" type="button" disabled title="Plan limit reached">
+                <i data-lucide="user-plus" class="sm"></i>
+                Add team member
+            </button>
+        }
+    </div>
+</div>
+
+@if (!canAdd)
+{
+    <div class="alert alert--info section">
+        <i data-lucide="users"></i>
+        <div>
+            <strong>You have reached your plan seat limit.</strong>
+            <div class="small muted">
+                The @Model.Limits.PlanName plan allows
+                @(Model.Limits.MaxUsers == 1 ? "1 user" : $"{Model.Limits.MaxUsers} users").
+                Contact the platform administrator to add more seats.
+            </div>
+        </div>
+    </div>
+}
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Members</h2>
+        <span class="pill pill--plain mono">@Model.Employees.Count / @(Model.Limits.MaxUsers?.ToString() ?? "∞")</span>
+    </div>
+
+    @if (Model.Employees.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="users"></i></div>
+            <h3>No team members</h3>
+            <p>Add a cashier, waiter or kitchen account so the restaurant can run while you are away.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Person</th>
+                        <th>Role</th>
+                        <th>Branches</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var person in Model.Employees)
+                    {
+                        <tr>
+                            <td>
+                                <div class="row">
+                                    <span class="avatar">@(string.IsNullOrWhiteSpace(person.FullName) ? "?" : person.FullName.Trim()[..1].ToUpperInvariant())</span>
+                                    <div>
+                                        <div class="strong">
+                                            @person.FullName
+                                            @if (person.IsYou)
+                                            {
+                                                <span class="tiny mono muted">(you)</span>
+                                            }
+                                        </div>
+                                        <div class="tiny muted mono">@person.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="pill pill--plain">@person.Role</span>
+                            </td>
+                            <td class="small muted">
+                                @if (person.Role is Resturanto.Data.Entities.MembershipRole.Owner or Resturanto.Data.Entities.MembershipRole.Manager)
+                                {
+                                    <span>All branches</span>
+                                }
+                                else if (person.BranchNames.Count == 0)
+                                {
+                                    <span>All branches</span>
+                                }
+                                else
+                                {
+                                    <span>@string.Join(", ", person.BranchNames)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (person.IsActive)
+                                {
+                                    <span class="pill pill--lime">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill--amber">Disabled</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost" asp-action="Edit" asp-route-id="@person.MembershipId">
+                                        <i data-lucide="pencil" class="sm"></i>
+                                        Edit
+                                    </a>
+
+                                    <a class="btn btn--sm btn--ghost" asp-action="Password" asp-route-id="@person.MembershipId">
+                                        <i data-lucide="key-round" class="sm"></i>
+                                        Password
+                                    </a>
+
+                                    @if (!person.IsYou)
+                                    {
+                                        <form asp-action="Toggle" method="post">
+                                            <input type="hidden" name="id" value="@person.MembershipId" />
+                                            <input type="hidden" name="active" value="@(person.IsActive ? "false" : "true")" />
+                                            <button type="submit" class="btn btn--sm btn--ghost">
+                                                <i data-lucide="@(person.IsActive ? "user-x" : "user-check")" class="sm"></i>
+                                                @(person.IsActive ? "Disable" : "Enable")
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (!person.IsYou && person.Role != Resturanto.Data.Entities.MembershipRole.Owner)
+                                    {
+                                        <form asp-action="Remove" method="post"
+                                              data-confirm="Remove @person.FullName from this restaurant? Their past orders stay in the records.">
+                                            <input type="hidden" name="id" value="@person.MembershipId" />
+                                            <button type="submit" class="btn btn--sm btn--danger" title="Remove from team">
+                                                <i data-lucide="trash-2" class="sm"></i>
+                                                <span class="sr-only">Remove @person.FullName</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

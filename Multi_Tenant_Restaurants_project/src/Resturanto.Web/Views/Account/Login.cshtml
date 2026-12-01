@@ -1,0 +1,62 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="login-kicker">
+    <i data-lucide="utensils" class="sm"></i>
+    <span>Your restaurant, in sync</span>
+</div>
+<h2>Welcome back</h2>
+<p>Sign in to manage your restaurant, orders, kitchen, and team.</p>
+
+<form asp-action="Login" method="post" class="auth__form" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="field">
+        <label class="label" asp-for="Email"></label>
+        <div class="input-icon-wrap">
+            <i data-lucide="mail" class="sm input-icon" aria-hidden="true"></i>
+            <input class="control" asp-for="Email" autocomplete="email" autofocus placeholder="you@restaurant.com" />
+        </div>
+        <span class="field-error" asp-validation-for="Email"></span>
+    </div>
+
+    <div class="field">
+        <label class="label" asp-for="Password"></label>
+        <div class="input-wrap input-icon-wrap">
+            <i data-lucide="lock" class="sm input-icon" aria-hidden="true"></i>
+            <input class="control" asp-for="Password" autocomplete="current-password" placeholder="Enter your password" id="password" />
+            <button class="input-btn" type="button" data-toggle-password="password" aria-label="Show password">
+                <i data-lucide="eye" class="sm"></i>
+            </button>
+        </div>
+        <span class="field-error" asp-validation-for="Password"></span>
+    </div>
+
+    <div class="auth__row">
+        <label class="check">
+            <input asp-for="RememberMe" />
+            <span>Keep me signed in</span>
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--lg btn--block btn--glass">
+        <span>Sign in</span>
+        <i data-lucide="arrow-right" class="sm"></i>
+    </button>
+
+    <div class="auth__foot">
+        New to Resturanto? <a class="link" asp-action="Register">Create a restaurant account</a>
+    </div>
+</form>
+
+@if (Env.IsDevelopment())
+{
+    <div class="auth__note">
+        <i data-lucide="info" class="sm"></i>
+        <span>Development: platform admin <span class="mono">admin@resturanto.app</span> / <span class="mono">Admin@@12345</span> · demo owner <span class="mono">owner@demo-bistro.app</span> / <span class="mono">Demo@@12345</span></span>
+    </div>
+}

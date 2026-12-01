@@ -1,0 +1,90 @@
+@model PlatformActivityViewModel
+@{
+    ViewData["Title"] = "Activity";
+    var hasFilters = Model.TenantId.HasValue || !string.IsNullOrWhiteSpace(Model.Search);
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Audit trail</div>
+        <h1 class="page__title">Platform activity</h1>
+        <div class="page__sub">Every key operation logged across tenants, menus, orders, and billing.</div>
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="gap:var(--s-3);align-items:flex-end">
+        <div class="field grow" style="min-width:220px">
+            <label class="label" for="search">Search action or description</label>
+            <input class="control" id="search" name="search" value="@Model.Search" placeholder="TenantRegistered, OrderPlaced…" />
+        </div>
+
+        <div class="field" style="min-width:200px">
+            <label class="label" for="tenantId">Tenant</label>
+            <select class="control" id="tenantId" name="tenantId">
+                <option value="">All tenants</option>
+                @foreach (var tenant in Model.Tenants)
+                {
+                    <option value="@tenant.TenantId" selected="@(Model.TenantId == tenant.TenantId)">@tenant.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="row">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="search" class="sm"></i>
+                Apply
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Events</h2>
+        <span class="tiny mono muted">@Model.Items.Count shown (latest 200)</span>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="activity"></i></div>
+            <h3>No activity matches</h3>
+            <p>Clear the filters or perform actions in the platform or tenant console.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>When</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Tenant</th>
+                        <th>User</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="mono small muted">@DisplayText.Local(item.CreatedAt).ToString("dd MMM · HH:mm")</td>
+                            <td>
+                                <span class="pill pill--plain">@DisplayText.Humanize(item.Action)</span>
+                            </td>
+                            <td class="small">@(item.Description ?? "—")</td>
+                            <td class="small muted">@(item.TenantName ?? "Platform")</td>
+                            <td class="small muted">@(item.UserName ?? "System")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,278 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Order #{Model.Order.OrderNumber:0000}";
+    var order = Model.Order;
+    var canAct = CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+        or Resturanto.Data.Entities.MembershipRole.Manager
+        or Resturanto.Data.Entities.MembershipRole.Cashier
+        or Resturanto.Data.Entities.MembershipRole.Waiter;
+
+    var steps = new[]
+    {
+        Resturanto.Data.Entities.OrderStatus.Confirmed,
+        Resturanto.Data.Entities.OrderStatus.Preparing,
+        Resturanto.Data.Entities.OrderStatus.Ready,
+        Resturanto.Data.Entities.OrderStatus.Served,
+        Resturanto.Data.Entities.OrderStatus.Completed
+    };
+
+    var currentIndex = Array.IndexOf(steps, order.Status);
+    var isCancelled = order.Status == Resturanto.Data.Entities.OrderStatus.Cancelled;
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Orders</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>#@order.OrderNumber.ToString("0000")</span>
+        </div>
+        <h1 class="page__title">Order #@order.OrderNumber.ToString("0000")</h1>
+        <div class="page__sub">
+            @DisplayText.OrderTypeLabel(order.OrderType) ·
+            @(string.IsNullOrWhiteSpace(order.TableNumber) ? order.BranchName : $"Table {order.TableNumber} · {order.BranchName}") ·
+            @DisplayText.Local(order.CreatedAt).ToString("dd MMM yyyy, HH:mm")
+        </div>
+    </div>
+    <div class="page__actions">
+        <span class="pill @DisplayText.StatusPill(order.Status)">@order.Status</span>
+        @if (order.Payments.Any(p => p.Status == Resturanto.Data.Entities.PaymentStatus.Completed))
+        {
+            <span class="pill pill--lime">Paid</span>
+        }
+    </div>
+</div>
+
+<div class="order-layout">
+    <div class="stack">
+        <section class="card">
+            <div class="card__head">
+                <h2 class="card__title">Items</h2>
+                <span class="tiny mono muted">@order.Items.Sum(i => i.Quantity) item(s)</span>
+            </div>
+
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Unit</th>
+                            <th class="num">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="strong">@item.Name</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    {
+                                        <div class="tiny" style="color:#EFCB7B">@item.Notes</div>
+                                    }
+                                </td>
+                                <td class="num mono">@item.Quantity</td>
+                                <td class="num mono">@item.UnitPrice.ToString("N2")</td>
+                                <td class="num mono">@item.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card__foot" style="display:grid;gap:6px;justify-content:end;min-width:260px;margin-left:auto">
+                <div class="between" style="min-width:240px">
+                    <span class="small muted">Subtotal</span>
+                    <span class="mono">@order.SubTotal.ToString("N2")</span>
+                </div>
+                @if (order.DiscountAmount > 0)
+                {
+                    <div class="between" style="min-width:240px">
+                        <span class="small muted">Discount</span>
+                        <span class="mono" style="color:var(--coral)">−@order.DiscountAmount.ToString("N2")</span>
+                    </div>
+                }
+                <div class="between" style="min-width:240px">
+                    <span class="strong">Total</span>
+                    <span class="mono" style="color:var(--lime);font-size:var(--text-md)">@order.TotalAmount.ToString("N2") EGP</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head">
+                <h2 class="card__title">Details</h2>
+            </div>
+            <div class="card__body stack-sm">
+                <div class="between">
+                    <span class="small muted">Customer</span>
+                    <span class="small">@(order.CustomerName ?? "Walk-in")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(order.CustomerPhone))
+                {
+                    <div class="between">
+                        <span class="small muted">Phone</span>
+                        <span class="small mono">@order.CustomerPhone</span>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryAddress))
+                {
+                    <div class="between">
+                        <span class="small muted">Delivery address</span>
+                        <span class="small">@order.DeliveryAddress</span>
+                    </div>
+                }
+                <div class="between">
+                    <span class="small muted">Taken by</span>
+                    <span class="small">@(order.CreatedByName ?? "Public site")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(order.Notes))
+                {
+                    <div>
+                        <div class="small muted" style="margin-bottom:4px">Kitchen note</div>
+                        <div class="small">@order.Notes</div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <aside class="stack">
+        <section class="card">
+            <div class="card__head">
+                <h2 class="card__title">Progress</h2>
+            </div>
+            <div class="card__body stack-sm">
+                @if (isCancelled)
+                {
+                    <div class="alert alert--error" style="margin:0">
+                        <i data-lucide="x-circle"></i>
+                        <div>This order was cancelled. No payment is expected.</div>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var (step, index) in steps.Select((s, i) => (s, i)))
+                    {
+                        var done = currentIndex >= index;
+                        <div class="row" style="gap:var(--s-2)">
+                            <span class="pill @(done ? "pill--lime pill--plain" : "pill--plain")">
+                                <i data-lucide="@(done ? "check" : "minus")" class="sm"></i>
+                            </span>
+                            <span class="small @(done ? "" : "muted")">@step</span>
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+
+        @if (canAct && !isCancelled && order.Status != Resturanto.Data.Entities.OrderStatus.Completed)
+        {
+            <section class="card">
+                <div class="card__head">
+                    <h2 class="card__title">Actions</h2>
+                </div>
+                <div class="card__body stack-sm">
+                    @if (order.Status == Resturanto.Data.Entities.OrderStatus.Pending)
+                    {
+                        <form asp-action="Advance" method="post">
+                            <input type="hidden" name="id" value="@order.OrderId" />
+                            <input type="hidden" name="status" value="Confirmed" />
+                            <button class="btn btn--primary btn--block" type="submit">
+                                <i data-lucide="check" class="sm"></i>
+                                Confirm order
+                            </button>
+                        </form>
+                    }
+                    else if (order.Status == Resturanto.Data.Entities.OrderStatus.Confirmed)
+                    {
+                        <form asp-action="Advance" method="post">
+                            <input type="hidden" name="id" value="@order.OrderId" />
+                            <input type="hidden" name="status" value="Preparing" />
+                            <button class="btn btn--primary btn--block" type="submit">
+                                <i data-lucide="flame" class="sm"></i>
+                                Start preparing
+                            </button>
+                        </form>
+                    }
+                    else if (order.Status == Resturanto.Data.Entities.OrderStatus.Preparing)
+                    {
+                        <form asp-action="Advance" method="post">
+                            <input type="hidden" name="id" value="@order.OrderId" />
+                            <input type="hidden" name="status" value="Ready" />
+                            <button class="btn btn--primary btn--block" type="submit">
+                                <i data-lucide="bell" class="sm"></i>
+                                Mark ready
+                            </button>
+                        </form>
+                    }
+                    else if (order.Status == Resturanto.Data.Entities.OrderStatus.Ready)
+                    {
+                        <form asp-action="Advance" method="post">
+                            <input type="hidden" name="id" value="@order.OrderId" />
+                            <input type="hidden" name="status" value="Served" />
+                            <button class="btn btn--primary btn--block" type="submit">
+                                <i data-lucide="utensils" class="sm"></i>
+                                Mark served
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.CanTakePayment)
+                    {
+                        <hr class="divider" style="margin:var(--s-2) 0" />
+                        <div class="label">Take payment</div>
+                        <div class="row" style="gap:var(--s-2)">
+                            @foreach (var method in Enum.GetValues<Resturanto.Data.Entities.PaymentMethod>())
+                            {
+                                <form asp-action="Pay" method="post" style="flex:1">
+                                    <input type="hidden" name="id" value="@order.OrderId" />
+                                    <input type="hidden" name="method" value="@method" />
+                                    <button class="btn btn--block" type="submit">@method</button>
+                                </form>
+                            }
+                        </div>
+                    }
+
+                    @if (order.Status != Resturanto.Data.Entities.OrderStatus.Completed)
+                    {
+                        <form asp-action="Cancel" method="post"
+                              data-confirm="Cancel order #@order.OrderNumber.ToString("0000")? The kitchen ticket disappears.">
+                            <input type="hidden" name="id" value="@order.OrderId" />
+                            <button class="btn btn--danger btn--block" type="submit">
+                                <i data-lucide="x" class="sm"></i>
+                                Cancel order
+                            </button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (order.Payments.Count > 0)
+        {
+            <section class="card">
+                <div class="card__head">
+                    <h2 class="card__title">Payments</h2>
+                </div>
+                <div class="card__body stack-sm">
+                    @foreach (var payment in order.Payments)
+                    {
+                        <div class="between">
+                            <div>
+                                <div class="small">@payment.Method</div>
+                                <div class="tiny muted">
+                                    @(payment.PaidAt.HasValue
+                                        ? DisplayText.Local(payment.PaidAt.Value).ToString("dd MMM, HH:mm")
+                                        : "Not paid")
+                                </div>
+                            </div>
+                            <span class="mono small">@payment.Amount.ToString("N2")</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </aside>
+</div>

@@ -1,0 +1,72 @@
+@inject IWebHostEnvironment Env
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Resturanto</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="auth">
+        <aside class="auth__visual">
+            <div class="auth__brand">
+                <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                <span class="brand__name">Resturanto</span>
+                <span class="brand__tag">Hospitality OS</span>
+            </div>
+
+            <div class="auth__pitch">
+                <div class="auth__eyebrow">
+                    <span class="auth__eyebrow-dot" aria-hidden="true"></span>
+                    <span>The operating layer for restaurants</span>
+                </div>
+                <h1>Run every branch.<br /><em>From one screen.</em></h1>
+                <p>Menus, tables, live kitchen orders, and your public page — isolated per restaurant and fast enough for a Friday night rush.</p>
+
+                <div class="auth__highlights" aria-label="Platform capabilities">
+                    <span class="auth__chip"><i data-lucide="utensils-crossed"></i><span>POS &amp; Tables</span></span>
+                    <span class="auth__chip auth__chip--sage"><i data-lucide="chef-hat"></i><span>Kitchen Display</span></span>
+                    <span class="auth__chip"><i data-lucide="globe"></i><span>Public Ordering</span></span>
+                </div>
+            </div>
+
+            <div class="auth__stats">
+                <div class="auth__stat">
+                    <div class="k mono">03</div>
+                    <div class="v">Experiences</div>
+                </div>
+                <div class="auth__stat">
+                    <div class="k mono">100%</div>
+                    <div class="v">Tenant isolation</div>
+                </div>
+                <div class="auth__stat">
+                    <div class="k mono">EGP</div>
+                    <div class="v">Local currency</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="auth__panel" id="main">
+            <div class="auth__card">
+                <div class="auth__mobile-brand">
+                    <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                    <span class="brand__name">Resturanto</span>
+                </div>
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,57 @@
+@model BranchFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit branch" : "New branch";
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Branches</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>@(Model.IsEdit ? "Edit" : "New")</span>
+        </div>
+        <h1 class="page__title">@(Model.IsEdit ? "Edit branch" : "New branch")</h1>
+        <div class="page__sub">
+            @(Model.IsEdit ? "Update the details shown to your team and on receipts." : "A branch is one physical location with its own orders and tables.")
+        </div>
+    </div>
+</div>
+
+<div style="max-width:640px">
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.BranchId : null)"
+          method="post"
+          class="card">
+        <div class="card__body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
+
+            <div class="stack">
+                <div class="field">
+                    <label class="label" asp-for="Name"></label>
+                    <input class="control" asp-for="Name" placeholder="Maadi" autofocus />
+                    <span class="field-error" asp-validation-for="Name"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Address">Address <span class="opt">(optional)</span></label>
+                    <input class="control" asp-for="Address" placeholder="12 Road 9, Maadi, Cairo" />
+                    <span class="field-error" asp-validation-for="Address"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Phone">Phone <span class="opt">(optional)</span></label>
+                    <input class="control" asp-for="Phone" placeholder="+20 100 000 0000" />
+                    <span class="field-error" asp-validation-for="Phone"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card__foot row" style="justify-content:flex-end">
+            <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                @(Model.IsEdit ? "Save changes" : "Create branch")
+            </button>
+        </div>
+    </form>
+</div>

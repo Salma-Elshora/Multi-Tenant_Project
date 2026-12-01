@@ -1,0 +1,194 @@
+@model AppDashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var menuStarted = Model.Summary.MenuItemCount > 0;
+    var setupDone = 2 + (menuStarted ? 1 : 0) + (Model.IsWebsitePublished ? 1 : 0);
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">@Model.RestaurantName</div>
+        <h1 class="page__title">@greeting, @Model.FullName.Split(' ')[0]</h1>
+        <div class="page__sub">Here is how @Model.RestaurantName is doing today.</div>
+    </div>
+    <div class="page__actions">
+        <span class="pill pill--plain">@Model.RoleLabel</span>
+        @if (Model.PlanName is not null)
+        {
+            <a class="pill dashboard-plan-link"
+               asp-area="App" asp-controller="Subscription" asp-action="Index"
+               title="View plan details, limits, and renewal options">
+                <i data-lucide="sparkles" class="sm"></i>
+                <span>@Model.PlanName plan</span>
+                <i data-lucide="arrow-up-right" class="sm plan-arrow"></i>
+            </a>
+        }
+    </div>
+</div>
+
+@if (Model.DaysLeft is <= 7)
+{
+    <div class="alert alert--info section">
+        <i data-lucide="clock"></i>
+        <div>
+            <strong>Your trial ends in @Model.DaysLeft days.</strong>
+            <div class="small muted">Choose a plan before it expires to keep creating orders.</div>
+        </div>
+    </div>
+}
+
+<div class="grid-4 section">
+    <div class="stat stat--accent">
+        <div class="stat__label">Today's sales</div>
+        <div class="stat__value">@Model.Summary.TodayRevenue.ToString("N0") <span class="unit">EGP</span></div>
+        <div class="stat__meta"><i data-lucide="banknote" class="sm"></i> Completed payments today</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Orders today</div>
+        <div class="stat__value">@Model.Summary.TodayOrderCount</div>
+        <div class="stat__meta"><i data-lucide="receipt" class="sm"></i> All branches you can see</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Open orders</div>
+        <div class="stat__value">@Model.Summary.OpenOrderCount</div>
+        <div class="stat__meta"><i data-lucide="flame" class="sm"></i> Pending, preparing or served</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Branches</div>
+        <div class="stat__value">@Model.Summary.BranchCount</div>
+        <div class="stat__meta">
+            <i data-lucide="building-2" class="sm"></i>
+            @Model.Summary.EmployeeCount @(Model.Summary.EmployeeCount == 1 ? "team member" : "team members")
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">Recent orders</h2>
+            <span class="tiny mono muted">Latest 6</span>
+        </div>
+
+        @if (Model.Summary.RecentOrders.Count == 0)
+        {
+            <div class="empty">
+                <div class="empty__icon"><i data-lucide="receipt-text"></i></div>
+                <h3>No orders yet</h3>
+                <p>Orders appear here the moment your team rings one up at the POS or a guest orders from your public page.</p>
+                @if (CurrentUser.Role is MembershipRole.Owner or MembershipRole.Manager
+                     or MembershipRole.Cashier or MembershipRole.Waiter)
+                {
+                    <a class="btn btn--primary" asp-area="Pos" asp-controller="Terminal" asp-action="Index">
+                        <i data-lucide="monitor" class="sm"></i>
+                        Open the POS
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Branch</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="num">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Summary.RecentOrders)
+                        {
+                            <tr>
+                                <td class="strong mono">
+                                    <a asp-area="App" asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId">
+                                        #@order.OrderNumber.ToString("0000")
+                                    </a>
+                                </td>
+                                <td>@order.BranchName</td>
+                                <td class="muted">@order.OrderType</td>
+                                <td>
+                                    <span class="pill @(order.Status switch
+                                                      {
+                                                          OrderStatus.Completed => "pill--lime",
+                                                          OrderStatus.Cancelled => "pill--coral",
+                                                          OrderStatus.Pending or OrderStatus.Confirmed or OrderStatus.Preparing => "pill--amber",
+                                                          _ => "pill--plain"
+                                                      })">@order.Status</span>
+                                </td>
+                                <td class="num">@order.TotalAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">Set up your restaurant</h2>
+            <span class="pill pill--plain">@setupDone of 4</span>
+        </div>
+        <div class="card__body">
+            <div class="stack-sm">
+                <div class="between">
+                    <div class="row">
+                        <span class="pill pill--lime pill--plain"><i data-lucide="check" class="sm"></i></span>
+                        <span>Restaurant account created</span>
+                    </div>
+                    <span class="tiny muted mono">Done</span>
+                </div>
+                <div class="between">
+                    <div class="row">
+                        <span class="pill @(Model.Summary.BranchCount > 0 ? "pill--lime pill--plain" : "pill--plain")">
+                            <i data-lucide="@(Model.Summary.BranchCount > 0 ? "check" : "minus")" class="sm"></i>
+                        </span>
+                        <span>First branch ready</span>
+                    </div>
+                    <span class="tiny muted mono">@(Model.Summary.BranchCount > 0 ? "Done" : "Pending")</span>
+                </div>
+                <div class="between">
+                    <div class="row">
+                        <span class="pill @(menuStarted ? "pill--lime pill--plain" : "pill--plain")">
+                            <i data-lucide="@(menuStarted ? "check" : "minus")" class="sm"></i>
+                        </span>
+                        <span>Menu categories and items</span>
+                    </div>
+                    <a class="tiny mono" style="color:var(--lime)"
+                       asp-area="App" asp-controller="Menu" asp-action="Index">
+                        @(menuStarted ? $"{Model.Summary.MenuItemCount} items" : "Add items")
+                    </a>
+                </div>
+                <div class="between">
+                    <div class="row">
+                        <span class="pill @(Model.IsWebsitePublished ? "pill--lime pill--plain" : "pill--plain")">
+                            <i data-lucide="@(Model.IsWebsitePublished ? "check" : "minus")" class="sm"></i>
+                        </span>
+                        <span>Public page published</span>
+                    </div>
+                    @if (Model.IsWebsitePublished && !string.IsNullOrWhiteSpace(Model.WebsiteSlug))
+                    {
+                        <a class="tiny mono" style="color:var(--lime)" href="/r/@Model.WebsiteSlug" target="_blank">/r/@Model.WebsiteSlug</a>
+                    }
+                    else
+                    {
+                        <a class="tiny mono" style="color:var(--lime)" asp-area="App" asp-controller="Website" asp-action="Index">Configure</a>
+                    }
+                </div>
+            </div>
+
+            <hr />
+
+            <p class="small muted" style="margin:0">
+                This dashboard is already reading live data from SQL Server.
+                Every number is scoped to <strong>@Model.RestaurantName</strong> only.
+            </p>
+        </div>
+    </section>
+</div>

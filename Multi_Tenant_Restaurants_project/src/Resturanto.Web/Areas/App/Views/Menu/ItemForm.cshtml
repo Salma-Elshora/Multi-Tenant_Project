@@ -1,0 +1,63 @@
+@model MenuItemFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit item" : "New item";
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Menu</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>@(Model.IsEdit ? "Edit" : "New")</span>
+        </div>
+        <h1 class="page__title">@(Model.IsEdit ? "Edit item" : "New menu item")</h1>
+        <div class="page__sub">The price here is the base price. Override it per location from <a asp-action="BranchPricing">Branch pricing</a>.</div>
+    </div>
+</div>
+
+<div style="max-width:640px">
+    <form asp-action="@(Model.IsEdit ? "EditItem" : "CreateItem")"
+          asp-route-id="@(Model.IsEdit ? Model.MenuItemId : null)"
+          method="post"
+          class="card">
+        <div class="card__body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
+
+            <div class="stack">
+                <div class="field">
+                    <label class="label" asp-for="CategoryId"></label>
+                    <select class="control" asp-for="CategoryId"
+                            asp-items="@(new SelectList(Model.Categories, nameof(MenuCategoryOption.CategoryId), nameof(MenuCategoryOption.Name)))">
+                    </select>
+                    <span class="field-error" asp-validation-for="CategoryId"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Name"></label>
+                    <input class="control" asp-for="Name" placeholder="Grilled chicken" autofocus />
+                    <span class="field-error" asp-validation-for="Name"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="Description">Description <span class="opt">(optional)</span></label>
+                    <textarea class="control" asp-for="Description" placeholder="Charcoal grilled, served with rice and tahini"></textarea>
+                    <span class="field-error" asp-validation-for="Description"></span>
+                </div>
+
+                <div class="field" style="max-width:220px">
+                    <label class="label" asp-for="Price"></label>
+                    <input class="control mono" asp-for="Price" type="number" step="0.01" min="0" placeholder="0.00" />
+                    <span class="field-error" asp-validation-for="Price"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card__foot row" style="justify-content:flex-end">
+            <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                @(Model.IsEdit ? "Save changes" : "Add item")
+            </button>
+        </div>
+    </form>
+</div>

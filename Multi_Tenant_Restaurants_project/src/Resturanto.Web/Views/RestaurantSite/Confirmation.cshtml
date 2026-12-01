@@ -1,0 +1,55 @@
+@model PublicOrderConfirmationViewModel
+@{
+    Layout = null;
+    var order = Model.Order;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order #@order.OrderNumber.ToString("0000") · @order.RestaurantName</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+</head>
+<body>
+    <main style="max-width:560px;margin:var(--s-8) auto;padding:0 var(--s-4)">
+        <section class="card">
+            <div class="card__head">
+                <div>
+                    <div class="eyebrow">@order.RestaurantName · @order.BranchName</div>
+                    <h1 class="card__title" style="font-size:var(--text-xl)">Order #@order.OrderNumber.ToString("0000") received</h1>
+                </div>
+                <span class="pill pill--amber">@order.Status</span>
+            </div>
+
+            <div class="card__body stack">
+                <p class="small muted" style="margin:0">
+                    Thank you, <strong>@order.CustomerName</strong>. Your @order.OrderType.ToString().ToLowerInvariant() order has been sent to the restaurant for confirmation.
+                </p>
+
+                <div class="stack-sm">
+                    @foreach (var item in order.Items)
+                    {
+                        <div class="between">
+                            <span class="small">@item.Quantity × @item.Name</span>
+                            <span class="mono small">@item.Subtotal.ToString("N2") EGP</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="between" style="border-top:1px solid var(--border);padding-top:var(--s-3)">
+                    <span class="strong">Total</span>
+                    <span class="mono strong" style="color:var(--lime)">@order.TotalAmount.ToString("N2") EGP</span>
+                </div>
+            </div>
+
+            <div class="card__foot row" style="justify-content:flex-end">
+                <a class="btn btn--primary" href="/r/@Model.Slug">Back to menu</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

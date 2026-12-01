@@ -1,0 +1,128 @@
+@model BranchListViewModel
+@{
+    ViewData["Title"] = "Branches";
+    var canAdd = Model.Limits.CanAdd;
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Locations</div>
+        <h1 class="page__title">Branches</h1>
+        <div class="page__sub">Each branch has its own orders, tables and team assignments.</div>
+    </div>
+    <div class="page__actions">
+        @if (canAdd)
+        {
+            <a class="btn btn--primary" asp-action="Create">
+                <i data-lucide="plus" class="sm"></i>
+                New branch
+            </a>
+        }
+        else
+        {
+            <button class="btn" type="button" disabled title="Plan limit reached">
+                <i data-lucide="plus" class="sm"></i>
+                New branch
+            </button>
+        }
+    </div>
+</div>
+
+@if (!canAdd)
+{
+    <div class="alert alert--info section">
+        <i data-lucide="layers"></i>
+        <div>
+            <strong>You have reached your plan limit.</strong>
+            <div class="small muted">
+                The @Model.Limits.PlanName plan allows
+                @(Model.Limits.MaxBranches == 1 ? "1 branch" : $"{Model.Limits.MaxBranches} branches").
+                Contact the platform administrator to move to a larger plan.
+            </div>
+        </div>
+    </div>
+}
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">All branches</h2>
+        <span class="pill pill--plain mono">@Model.Branches.Count / @(Model.Limits.MaxBranches?.ToString() ?? "∞")</span>
+    </div>
+
+    @if (Model.Branches.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="building-2"></i></div>
+            <h3>No branches yet</h3>
+            <p>Add the first location so your team can start taking orders there.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Branch</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th class="num">Team</th>
+                        <th class="num">Orders</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <tr>
+                            <td class="strong">@branch.Name</td>
+                            <td class="muted">@(string.IsNullOrWhiteSpace(branch.Address) ? "—" : branch.Address)</td>
+                            <td class="mono small">@(string.IsNullOrWhiteSpace(branch.Phone) ? "—" : branch.Phone)</td>
+                            <td class="num">@branch.EmployeeCount</td>
+                            <td class="num">@branch.OrderCount</td>
+                            <td>
+                                @if (branch.IsActive)
+                                {
+                                    <span class="pill pill--lime">Open</span>
+                                }
+                                else
+                                {
+                                    <span class="pill">Closed</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost" asp-action="Edit" asp-route-id="@branch.BranchId">
+                                        <i data-lucide="pencil" class="sm"></i>
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="Toggle" method="post">
+                                        <input type="hidden" name="id" value="@branch.BranchId" />
+                                        <input type="hidden" name="active" value="@(branch.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="btn btn--sm btn--ghost">
+                                            <i data-lucide="@(branch.IsActive ? "lock" : "unlock")" class="sm"></i>
+                                            @(branch.IsActive ? "Close" : "Reopen")
+                                        </button>
+                                    </form>
+
+                                    @if (branch.OrderCount == 0)
+                                    {
+                                        <form asp-action="Delete" method="post" data-confirm="Delete this branch? This cannot be undone.">
+                                            <input type="hidden" name="id" value="@branch.BranchId" />
+                                            <button type="submit" class="btn btn--sm btn--danger" title="Delete branch">
+                                                <i data-lucide="trash-2" class="sm"></i>
+                                                <span class="sr-only">Delete @branch.Name</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

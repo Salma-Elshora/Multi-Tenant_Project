@@ -1,0 +1,19 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div class="card" style="max-width:560px;width:100%">
+    <div class="card__body">
+        <div class="empty" style="padding:var(--s-5) 0">
+            <div class="empty__icon"><i data-lucide="triangle-alert"></i></div>
+            <h3>Something went wrong</h3>
+            <p class="muted">The request could not be completed. Nothing was saved.</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="tiny mono muted-2">Request: @Model.RequestId</p>
+            }
+            <a class="btn" style="margin-top:var(--s-3)" asp-controller="Home" asp-action="Index">Back to start</a>
+        </div>
+    </div>
+</div>

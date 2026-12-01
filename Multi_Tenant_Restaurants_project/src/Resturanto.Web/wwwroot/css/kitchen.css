@@ -1,0 +1,303 @@
+/* ============================================================
+   Kitchen display — three columns, huge type, readable at 2 m.
+   ============================================================ */
+
+body.kitchen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--ink);
+}
+
+.kds-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 64px;
+  padding: var(--s-2) var(--s-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.kds-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.kds-bar__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.kds-bar__tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: var(--coral);
+  border: 1px solid rgba(255, 112, 77, .35);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.kds-bar__spacer {
+  margin-left: auto;
+}
+
+.kds-bar__clock {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--cream);
+  letter-spacing: .04em;
+}
+
+.kds-bar .control {
+  height: 36px;
+  max-width: 220px;
+}
+
+/* ---------- board ---------- */
+
+.kds-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.kds-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--ink);
+  flex-wrap: wrap;
+}
+
+.kds-toolbar .control {
+  height: 34px;
+  max-width: 220px;
+}
+
+.kds-board {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  min-height: 0;
+  height: 100%;
+}
+
+.kds-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ink);
+}
+
+.kds-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.kds-col__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.kds-col__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted-2);
+}
+
+.kds-col[data-status="Confirmed"] .kds-col__dot { background: var(--coral); }
+.kds-col[data-status="Preparing"] .kds-col__dot { background: var(--amber); }
+.kds-col[data-status="Ready"] .kds-col__dot { background: var(--lime); }
+
+.kds-col__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.kds-col__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.kds-col__empty {
+  padding: var(--s-6) var(--s-3);
+  text-align: center;
+  color: var(--muted-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- ticket ---------- */
+
+.kds-ticket {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--muted-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: var(--s-3) var(--s-4) var(--s-3);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.kds-ticket[data-status="Confirmed"] { border-left-color: var(--coral); }
+.kds-ticket[data-status="Preparing"] { border-left-color: var(--amber); }
+.kds-ticket[data-status="Ready"] { border-left-color: var(--lime); }
+
+.kds-ticket.is-late {
+  box-shadow: 0 0 0 1px rgba(255, 112, 77, .45);
+}
+
+.kds-ticket__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.kds-ticket__number {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1;
+}
+
+.kds-ticket__meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.kds-ticket__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.kds-ticket.is-late .kds-ticket__time {
+  color: #FF9C85;
+  border-color: rgba(255, 112, 77, .4);
+  background: var(--coral-soft);
+}
+
+.kds-ticket__items {
+  display: grid;
+  gap: 5px;
+  padding: var(--s-2) 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+
+.kds-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: baseline;
+  font-size: var(--text-sm);
+  color: var(--cream);
+}
+
+.kds-item__qty {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--lime);
+}
+
+.kds-item__note {
+  grid-column: 2;
+  font-size: 11px;
+  color: #EFCB7B;
+}
+
+.kds-ticket__note {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.kds-ticket__action {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--cream);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.kds-ticket__action:hover { border-color: var(--lime); }
+
+.kds-ticket__action--primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+.kds-ticket__action--primary:hover { background: #E6FF9B; }
+
+.kds-ticket__action:disabled { opacity: .5; cursor: wait; }
+
+/* ---------- empty state ---------- */
+
+.kds-idle {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  color: var(--muted);
+  text-align: center;
+  padding: var(--s-8);
+}
+
+.kds-idle i { width: 42px; height: 42px; color: var(--muted-2); }
+
+@media (max-width: 900px) {
+  .kds-board {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .kds-col {
+    min-height: 40vh;
+  }
+}

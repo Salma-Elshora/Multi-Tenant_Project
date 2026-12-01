@@ -1,0 +1,61 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create your restaurant";
+}
+
+<h2>Create your restaurant</h2>
+<p>One account. Your branches, menu, team and public page — ready in minutes.</p>
+
+<form asp-action="Register" method="post" class="auth__form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="field">
+        <label class="label" asp-for="RestaurantName"></label>
+        <input class="control" asp-for="RestaurantName" placeholder="Demo Bistro" autofocus />
+        <span class="field-error" asp-validation-for="RestaurantName"></span>
+    </div>
+
+    <div class="field">
+        <label class="label" asp-for="FullName"></label>
+        <input class="control" asp-for="FullName" autocomplete="name" placeholder="Your full name" />
+        <span class="field-error" asp-validation-for="FullName"></span>
+    </div>
+
+    <div class="field">
+        <label class="label" asp-for="Email"></label>
+        <input class="control" asp-for="Email" autocomplete="email" placeholder="you@restaurant.com" />
+        <span class="field-error" asp-validation-for="Email"></span>
+    </div>
+
+    <div class="field">
+        <label class="label" asp-for="Password"></label>
+        <div class="input-wrap">
+            <input class="control" asp-for="Password" autocomplete="new-password" id="password" placeholder="At least 8 characters" />
+            <button class="input-btn" type="button" data-toggle-password="password" aria-label="Show password">
+                <i data-lucide="eye" class="sm"></i>
+            </button>
+        </div>
+        <span class="field-error" asp-validation-for="Password"></span>
+    </div>
+
+    <div class="field">
+        <label class="label" asp-for="ConfirmPassword"></label>
+        <input class="control" asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Repeat your password" />
+        <span class="field-error" asp-validation-for="ConfirmPassword"></span>
+    </div>
+
+    <label class="check">
+        <input asp-for="AcceptTerms" />
+        <span>I agree to the platform terms and understand this is an academic demo environment.</span>
+    </label>
+    <span class="field-error" asp-validation-for="AcceptTerms"></span>
+
+    <button type="submit" class="btn btn--primary btn--lg btn--block btn--glass">
+        Create account
+        <i data-lucide="arrow-right" class="sm"></i>
+    </button>
+
+    <div class="auth__foot">
+        Already have an account? <a class="link" asp-action="Login">Sign in</a>
+    </div>
+</form>

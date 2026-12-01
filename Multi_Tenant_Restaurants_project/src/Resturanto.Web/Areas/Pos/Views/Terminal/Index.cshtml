@@ -1,0 +1,165 @@
+@model PosViewModel
+@{
+    ViewData["Title"] = "Terminal";
+    ViewData["BranchName"] = Model.BranchName;
+}
+
+@if (!Model.HasBranches)
+{
+    <div class="pos-catalog" style="grid-column:1/-1;align-items:center;justify-content:center;text-align:center">
+        <div class="empty" style="border:0;background:transparent">
+            <div class="empty__icon"><i data-lucide="building-2"></i></div>
+            <h3>No branch assigned to you</h3>
+            <p>Ask the owner to assign you to a branch, then reload this page.</p>
+            <a class="btn btn--ghost" asp-area="App" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+        </div>
+    </div>
+}
+else
+{
+    @Html.AntiForgeryToken()
+
+    <div class="pos-catalog">
+        <div class="pos-tools">
+            <div class="pos-search">
+                <i data-lucide="search" class="sm"></i>
+                <input class="control" id="pos-search" type="search" placeholder="Search the menu…" autocomplete="off" />
+            </div>
+
+            @if (Model.Branches.Count > 1)
+            {
+                <select class="control" id="pos-branch" style="height:40px;max-width:220px" aria-label="Branch">
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <option value="@branch.BranchId" selected="@(branch.BranchId == Model.BranchId)">@branch.Name</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <span class="pill pill--plain">@Model.BranchName</span>
+            }
+
+            <span class="tiny mono muted" id="pos-count" style="margin-left:auto"></span>
+        </div>
+
+        <div class="pos-cats" id="pos-cats" role="tablist" aria-label="Menu categories"></div>
+        <div class="pos-grid" id="pos-grid" aria-live="polite">
+            <div class="pos-empty">Loading the menu…</div>
+        </div>
+    </div>
+
+    <aside class="pos-cart" aria-label="Current order">
+        <div class="pos-cart__head">
+            <span class="pos-cart__title">Current order</span>
+            <span class="pill pill--plain mono" id="pos-line-count">0 items</span>
+        </div>
+
+        <div class="pos-types" role="tablist" aria-label="Order type">
+            <button type="button" class="pos-type" data-type="DineIn">Dine-in</button>
+            <button type="button" class="pos-type is-active" data-type="Takeaway">Takeaway</button>
+            <button type="button" class="pos-type" data-type="Delivery">Delivery</button>
+        </div>
+
+        <div class="pos-detail">
+            <div id="pos-table-wrap" hidden>
+                <label class="label" for="pos-table">Table</label>
+                <select class="control" id="pos-table">
+                    <option value="">Choose a table…</option>
+                </select>
+            </div>
+
+            <div class="pos-detail__row">
+                <div>
+                    <label class="label" for="pos-customer">Customer <span class="opt">(optional)</span></label>
+                    <input class="control" id="pos-customer" maxlength="150" placeholder="Walk-in" />
+                </div>
+                <div>
+                    <label class="label" for="pos-phone">Phone <span class="opt">(optional)</span></label>
+                    <input class="control" id="pos-phone" maxlength="30" placeholder="+20…" />
+                </div>
+            </div>
+
+            <div id="pos-delivery-wrap" hidden>
+                <label class="label" for="pos-address">Delivery address</label>
+                <input class="control" id="pos-address" maxlength="300" placeholder="Street, building, floor" />
+            </div>
+
+            <div>
+                <label class="label" for="pos-notes">Kitchen note <span class="opt">(optional)</span></label>
+                <input class="control" id="pos-notes" maxlength="500" placeholder="No onions, extra spicy…" />
+            </div>
+        </div>
+
+        <div class="pos-cart__lines" id="pos-lines">
+            <div class="pos-cart__empty">
+                <i data-lucide="shopping-basket"></i>
+                <span>Tap an item to start the order.</span>
+            </div>
+        </div>
+
+        <div class="pos-totals">
+            <div class="pos-totals__row">
+                <span>Subtotal</span>
+                <span class="mono" id="pos-subtotal">0.00</span>
+            </div>
+            <div class="pos-totals__row">
+                <span>Discount</span>
+                <span class="row" style="gap:4px">
+                    <input class="control mono" id="pos-discount" type="number" min="0" step="0.01" value="0"
+                           style="width:90px;height:28px;text-align:right;font-size:12px" aria-label="Discount amount" />
+                    <span class="tiny muted">EGP</span>
+                </span>
+            </div>
+            <div class="pos-totals__row pos-totals__row--total">
+                <span>Total</span>
+                <span class="mono" id="pos-total">0.00</span>
+            </div>
+        </div>
+
+        <div class="pos-actions">
+            <div class="pos-pay" role="group" aria-label="Payment method">
+                <button type="button" class="is-active" data-method="Cash">Cash</button>
+                <button type="button" data-method="Card">Card</button>
+                <button type="button" data-method="Wallet">Wallet</button>
+            </div>
+
+            <button type="button" class="btn btn--primary" id="pos-charge">
+                <i data-lucide="credit-card" class="sm"></i>
+                Charge
+            </button>
+            <button type="button" class="btn" id="pos-send">
+                <i data-lucide="send" class="sm"></i>
+                Send to kitchen
+            </button>
+            <div class="pos-hint">Charge closes the order. Send keeps it open for the kitchen.</div>
+        </div>
+    </aside>
+
+    <dialog class="pos-receipt" id="pos-receipt">
+        <div class="pos-receipt__body">
+            <div class="pos-receipt__icon"><i data-lucide="check"></i></div>
+            <h2 id="pos-receipt-title">Order placed</h2>
+            <div class="pos-receipt__number" id="pos-receipt-number">#0000</div>
+            <div class="pos-receipt__meta" id="pos-receipt-meta"></div>
+        </div>
+        <div class="pos-receipt__foot">
+            <button type="button" class="btn btn--primary" id="pos-receipt-next">Start next order</button>
+        </div>
+    </dialog>
+}
+
+@section Scripts {
+    @if (Model.HasBranches)
+    {
+        <script>
+            window.POS_CONFIG = {
+                branchId: @Model.BranchId,
+                menuUrl: '@Url.Action("Menu", "Terminal", new { area = "Pos" })',
+                tablesUrl: '@Url.Action("Tables", "Terminal", new { area = "Pos" })',
+                checkoutUrl: '@Url.Action("Checkout", "Terminal", new { area = "Pos" })'
+            };
+        </script>
+        <script src="~/js/pos.js" asp-append-version="true"></script>
+    }
+}

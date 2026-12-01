@@ -1,0 +1,147 @@
+@model TableListViewModel
+@{
+    ViewData["Title"] = "Tables";
+    var hasFilter = Model.BranchId.HasValue;
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Floor</div>
+        <h1 class="page__title">Tables</h1>
+        <div class="page__sub">Tables belong to one branch. Dine-in orders are attached to a table.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--primary" asp-action="Create" asp-route-branchId="@Model.BranchId">
+            <i data-lucide="plus" class="sm"></i>
+            New table
+        </a>
+    </div>
+</div>
+
+@if (Model.Branches.Count == 0)
+{
+    <div class="alert alert--info">
+        <i data-lucide="building-2"></i>
+        <div>
+            <strong>No active branch.</strong>
+            <div class="small muted">
+                <a asp-area="App" asp-controller="Branches" asp-action="Index">Open Branches</a> and add one first.
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <form method="get" class="card section">
+        <div class="card__body row-wrap" style="align-items:flex-end;gap:var(--s-3)">
+            <div class="field" style="min-width:240px">
+                <label class="label" for="branchId">Branch</label>
+                <select class="control" id="branchId" name="branchId">
+                    <option value="">All branches</option>
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <option value="@branch.BranchId" selected="@(Model.BranchId == branch.BranchId)">@branch.Name</option>
+                    }
+                </select>
+            </div>
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="filter" class="sm"></i>
+                Show
+            </button>
+            @if (hasFilter)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">Floor plan</h2>
+            <span class="tiny mono muted">@Model.Tables.Count @(Model.Tables.Count == 1 ? "table" : "tables")</span>
+        </div>
+
+        @if (Model.Tables.Count == 0)
+        {
+            <div class="empty">
+                <div class="empty__icon"><i data-lucide="armchair"></i></div>
+                <h3>No tables yet</h3>
+                <p>Add the physical tables of this branch so dine-in orders have somewhere to sit.</p>
+                <a class="btn btn--primary" asp-action="Create" asp-route-branchId="@Model.BranchId">
+                    <i data-lucide="plus" class="sm"></i>
+                    Add the first table
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Table</th>
+                            <th>Branch</th>
+                            <th class="num">Seats</th>
+                            <th>Status</th>
+                            <th>Now</th>
+                            <th class="num">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var table in Model.Tables)
+                        {
+                            <tr>
+                                <td class="strong">Table @table.TableNumber</td>
+                                <td class="muted">@table.BranchName</td>
+                                <td class="num">@table.Capacity</td>
+                                <td>
+                                    @if (!table.IsActive)
+                                    {
+                                        <span class="pill">Out of service</span>
+                                    }
+                                    else if (table.IsOccupied)
+                                    {
+                                        <span class="pill pill--coral">Occupied</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pill pill--lime">Free</span>
+                                    }
+                                </td>
+                                <td class="mono small">@(table.ActiveOrderNumber ?? "—")</td>
+                                <td>
+                                    <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                        <a class="btn btn--sm btn--ghost" asp-action="Edit" asp-route-id="@table.TableId">
+                                            <i data-lucide="pencil" class="sm"></i>
+                                            Edit
+                                        </a>
+
+                                        <form asp-action="Toggle" method="post">
+                                            <input type="hidden" name="id" value="@table.TableId" />
+                                            <input type="hidden" name="active" value="@(table.IsActive ? "false" : "true")" />
+                                            <button type="submit" class="btn btn--sm btn--ghost">
+                                                <i data-lucide="@(table.IsActive ? "pause" : "play")" class="sm"></i>
+                                                @(table.IsActive ? "Stop" : "Resume")
+                                            </button>
+                                        </form>
+
+                                        @if (table.OrderCount == 0)
+                                        {
+                                            <form asp-action="Delete" method="post" data-confirm="Delete table @table.TableNumber?">
+                                                <input type="hidden" name="id" value="@table.TableId" />
+                                                <button type="submit" class="btn btn--sm btn--danger" title="Delete table">
+                                                    <i data-lucide="trash-2" class="sm"></i>
+                                                    <span class="sr-only">Delete table @table.TableNumber</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

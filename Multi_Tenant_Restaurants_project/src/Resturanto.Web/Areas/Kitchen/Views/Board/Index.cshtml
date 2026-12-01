@@ -1,0 +1,69 @@
+@model KitchenBoardViewModel
+@{
+    ViewData["Title"] = "Board";
+}
+
+@if (!Model.HasBranches)
+{
+    <div class="kds-idle">
+        <i data-lucide="building-2"></i>
+        <h2>No branch assigned to you</h2>
+        <p>Ask the owner to assign you to a branch, then reload this page.</p>
+        <a class="btn btn--ghost" asp-area="App" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+    </div>
+}
+else
+{
+    @Html.AntiForgeryToken()
+
+    <div class="kds-toolbar">
+        <label class="tiny mono muted" for="kds-branch">Branch</label>
+        <select class="control" id="kds-branch" aria-label="Filter by branch">
+            @if (Model.Branches.Count > 1)
+            {
+                <option value="">All branches</option>
+            }
+            @foreach (var branch in Model.Branches)
+            {
+                <option value="@branch.BranchId"
+                        selected="@(Model.BranchId == branch.BranchId || (Model.BranchId is null && Model.Branches.Count == 1))">
+                    @branch.Name
+                </option>
+            }
+        </select>
+        <span class="tiny muted" id="kds-summary">Loading tickets…</span>
+    </div>
+
+    <div class="kds-board" id="kds-board">
+        <section class="kds-col" data-status="Confirmed">
+            <header class="kds-col__head">
+                <div class="kds-col__title"><span class="kds-col__dot"></span> New</div>
+                <span class="kds-col__count" data-count="Confirmed">0</span>
+            </header>
+            <div class="kds-col__body" data-body="Confirmed"></div>
+        </section>
+
+        <section class="kds-col" data-status="Preparing">
+            <header class="kds-col__head">
+                <div class="kds-col__title"><span class="kds-col__dot"></span> Preparing</div>
+                <span class="kds-col__count" data-count="Preparing">0</span>
+            </header>
+            <div class="kds-col__body" data-body="Preparing"></div>
+        </section>
+
+        <section class="kds-col" data-status="Ready">
+            <header class="kds-col__head">
+                <div class="kds-col__title"><span class="kds-col__dot"></span> Ready</div>
+                <span class="kds-col__count" data-count="Ready">0</span>
+            </header>
+            <div class="kds-col__body" data-body="Ready"></div>
+        </section>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.HasBranches)
+    {
+        <script src="~/js/kitchen.js" asp-append-version="true"></script>
+    }
+}

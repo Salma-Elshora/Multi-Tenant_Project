@@ -1,0 +1,71 @@
+@model TableFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit table" : "New table";
+    var branchName = Model.Branches.FirstOrDefault(b => b.BranchId == Model.BranchId)?.Name ?? "Branch";
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Tables</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>@(Model.IsEdit ? "Edit" : "New")</span>
+        </div>
+        <h1 class="page__title">@(Model.IsEdit ? "Edit table" : "New table")</h1>
+        <div class="page__sub">The table number is what the kitchen ticket and receipt show.</div>
+    </div>
+</div>
+
+<div style="max-width:560px">
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.TableId : null)"
+          method="post"
+          class="card">
+        <div class="card__body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
+
+            <div class="stack">
+                <div class="field">
+                    <label class="label" asp-for="BranchId"></label>
+                    @if (Model.IsEdit)
+                    {
+                        <input type="hidden" asp-for="BranchId" />
+                        <div class="control" style="display:flex;align-items:center;color:var(--muted)" aria-readonly="true">
+                            @branchName
+                        </div>
+                        <span class="hint">A table cannot move between branches because past orders point to it.</span>
+                    }
+                    else
+                    {
+                        <select class="control" asp-for="BranchId"
+                                asp-items="@(new SelectList(Model.Branches, nameof(Resturanto.Business.Services.TableBranchOption.BranchId), nameof(Resturanto.Business.Services.TableBranchOption.Name)))">
+                        </select>
+                        <span class="field-error" asp-validation-for="BranchId"></span>
+                    }
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="label" asp-for="TableNumber"></label>
+                        <input class="control" asp-for="TableNumber" placeholder="12" autofocus />
+                        <span class="field-error" asp-validation-for="TableNumber"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" asp-for="Capacity"></label>
+                        <input class="control mono" asp-for="Capacity" type="number" min="1" max="100" step="1" />
+                        <span class="field-error" asp-validation-for="Capacity"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card__foot row" style="justify-content:flex-end">
+            <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                @(Model.IsEdit ? "Save changes" : "Add table")
+            </button>
+        </div>
+    </form>
+</div>

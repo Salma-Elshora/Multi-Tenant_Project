@@ -1,0 +1,182 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string ActiveFor(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var initials = string.IsNullOrWhiteSpace(CurrentUser.FullName) ? "?" : CurrentUser.FullName.Trim()[..1];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @CurrentUser.TenantName · Resturanto</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell">
+        <aside class="sidebar" id="sidebar" aria-label="Primary sidebar">
+            <div class="brand">
+                <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                <span class="brand__name">Resturanto</span>
+                <span class="brand__tag">RESTAURANT OS</span>
+                <button class="btn btn--icon sidebar__close" type="button" data-sidebar-close aria-label="Close navigation">
+                    <i data-lucide="x" class="sm"></i>
+                </button>
+            </div>
+
+            <div class="sidebar__tenant">
+                <div class="sidebar__tenant-name" title="@CurrentUser.TenantName">@CurrentUser.TenantName</div>
+                <div class="sidebar__tenant-role">@CurrentUser.RoleLabel</div>
+            </div>
+
+            <nav class="nav" aria-label="Main navigation">
+                <div class="nav__group">
+                    <div class="nav__group-label">Operate</div>
+                    <a class="nav__link @ActiveFor("Dashboard")" aria-current="@(ActiveFor("Dashboard") == "active" ? "page" : null)" asp-area="App" asp-controller="Dashboard" asp-action="Index">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Overview</span>
+                    </a>
+                    @if (CurrentUser.Role == Resturanto.Data.Entities.MembershipRole.Owner)
+                    {
+                        <a class="nav__link @ActiveFor("Subscription")" aria-current="@(ActiveFor("Subscription") == "active" ? "page" : null)" asp-area="App" asp-controller="Subscription" asp-action="Index">
+                            <i data-lucide="sparkles"></i>
+                            <span>Plan &amp; subscription</span>
+                        </a>
+                    }
+                    <a class="nav__link @ActiveFor("Orders")" aria-current="@(ActiveFor("Orders") == "active" ? "page" : null)" asp-area="App" asp-controller="Orders" asp-action="Index">
+                        <i data-lucide="receipt-text"></i>
+                        <span>Orders</span>
+                    </a>
+                    @if (CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+                        or Resturanto.Data.Entities.MembershipRole.Manager
+                        or Resturanto.Data.Entities.MembershipRole.Cashier
+                        or Resturanto.Data.Entities.MembershipRole.Waiter)
+                    {
+                        <a class="nav__link @ActiveFor("Customers")" aria-current="@(ActiveFor("Customers") == "active" ? "page" : null)" asp-area="App" asp-controller="Customers" asp-action="Index">
+                            <i data-lucide="contact"></i>
+                            <span>Customers</span>
+                        </a>
+                        <a class="nav__link" asp-area="Pos" asp-controller="Terminal" asp-action="Index">
+                            <i data-lucide="monitor"></i>
+                            <span>POS terminal</span>
+                        </a>
+                    }
+                    @if (CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+                        or Resturanto.Data.Entities.MembershipRole.Manager
+                        or Resturanto.Data.Entities.MembershipRole.Accountant)
+                    {
+                        <a class="nav__link @ActiveFor("Reports")" aria-current="@(ActiveFor("Reports") == "active" ? "page" : null)" asp-area="App" asp-controller="Reports" asp-action="Index">
+                            <i data-lucide="bar-chart-3"></i>
+                            <span>Reports</span>
+                        </a>
+                    }
+                    @if (CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+                        or Resturanto.Data.Entities.MembershipRole.Manager
+                        or Resturanto.Data.Entities.MembershipRole.Kitchen)
+                    {
+                        <a class="nav__link" asp-area="Kitchen" asp-controller="Board" asp-action="Index">
+                            <i data-lucide="chef-hat"></i>
+                            <span>Kitchen board</span>
+                        </a>
+                    }
+                </div>
+
+                @if (CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+                    or Resturanto.Data.Entities.MembershipRole.Manager)
+                {
+                    <div class="nav__group">
+                        <div class="nav__group-label">Manage</div>
+                        <a class="nav__link @ActiveFor("Menu")" aria-current="@(ActiveFor("Menu") == "active" ? "page" : null)" asp-area="App" asp-controller="Menu" asp-action="Index">
+                            <i data-lucide="utensils-crossed"></i>
+                            <span>Menu</span>
+                        </a>
+                        <a class="nav__link @ActiveFor("Branches")" aria-current="@(ActiveFor("Branches") == "active" ? "page" : null)" asp-area="App" asp-controller="Branches" asp-action="Index">
+                            <i data-lucide="building-2"></i>
+                            <span>Branches</span>
+                        </a>
+                        <a class="nav__link @ActiveFor("Tables")" aria-current="@(ActiveFor("Tables") == "active" ? "page" : null)" asp-area="App" asp-controller="Tables" asp-action="Index">
+                            <i data-lucide="armchair"></i>
+                            <span>Tables</span>
+                        </a>
+                        <a class="nav__link @ActiveFor("Employees")" aria-current="@(ActiveFor("Employees") == "active" ? "page" : null)" asp-area="App" asp-controller="Employees" asp-action="Index">
+                            <i data-lucide="users"></i>
+                            <span>Team</span>
+                        </a>
+                        <a class="nav__link @ActiveFor("Website")" aria-current="@(ActiveFor("Website") == "active" ? "page" : null)" asp-area="App" asp-controller="Website" asp-action="Index">
+                            <i data-lucide="globe"></i>
+                            <span>Website</span>
+                        </a>
+                    </div>
+                }
+            </nav>
+
+            <div class="sidebar__foot">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="nav__link signout-link" style="border-color:transparent">
+                        <i data-lucide="log-out"></i>
+                        <span>Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="btn btn--icon menu-toggle" type="button" data-sidebar-toggle aria-label="Open navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar__title">
+                    <a class="topbar__brand-link" asp-area="App" asp-controller="Dashboard" asp-action="Index">
+                        <span class="topbar__brand-mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                        <span class="topbar__brand-name">Resturanto</span>
+                    </a>
+                    <span class="topbar__sep" aria-hidden="true">/</span>
+                    <span class="topbar__page-name">@ViewData["Title"]</span>
+                </div>
+                <div class="topbar__actions">
+                    <span class="user-chip">
+                        <span class="avatar">@initials</span>
+                        <span>@CurrentUser.FullName</span>
+                    </span>
+                </div>
+            </header>
+
+            <main class="page" id="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="toast-stack">
+            <div class="toast" data-toast role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span>@success</span>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="toast-stack">
+            <div class="toast toast--error" data-toast role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span>@error</span>
+            </div>
+        </div>
+    }
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

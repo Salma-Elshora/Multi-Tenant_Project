@@ -1,0 +1,100 @@
+@model PlatformPlansViewModel
+@{
+    ViewData["Title"] = "Plans";
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Billing</div>
+        <h1 class="page__title">Subscription plans</h1>
+        <div class="page__sub">Control branch limits, team seat limits, and pricing offered to restaurants.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--primary" asp-action="Create">
+            <i data-lucide="plus" class="sm"></i>
+            New plan
+        </a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Plans</h2>
+        <span class="tiny mono muted">@Model.Plans.Count total</span>
+    </div>
+
+    @if (Model.Plans.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="layers"></i></div>
+            <h3>No plans defined</h3>
+            <p>Create at least one active plan so new restaurants can register.</p>
+            <a class="btn btn--primary" asp-action="Create">Create first plan</a>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th class="num">Price</th>
+                        <th>Period</th>
+                        <th class="num">Max branches</th>
+                        <th class="num">Max users</th>
+                        <th class="num">Active tenants</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <tr>
+                            <td>
+                                <div class="strong">@plan.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(plan.Description))
+                                {
+                                    <div class="tiny muted">@plan.Description</div>
+                                }
+                            </td>
+                            <td class="num mono">@plan.Price.ToString("N2") EGP</td>
+                            <td class="small muted">@plan.BillingPeriod</td>
+                            <td class="num mono">@(plan.MaxBranches?.ToString() ?? "∞")</td>
+                            <td class="num mono">@(plan.MaxUsers?.ToString() ?? "∞")</td>
+                            <td class="num">@plan.ActiveSubscribers</td>
+                            <td>
+                                @if (plan.IsActive)
+                                {
+                                    <span class="pill pill--lime">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="pill">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost" asp-action="Edit" asp-route-id="@plan.PlanId">
+                                        <i data-lucide="pencil" class="sm"></i>
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="Toggle" method="post">
+                                        <input type="hidden" name="id" value="@plan.PlanId" />
+                                        <input type="hidden" name="active" value="@(plan.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="btn btn--sm btn--ghost">
+                                            <i data-lucide="@(plan.IsActive ? "pause" : "play")" class="sm"></i>
+                                            @(plan.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

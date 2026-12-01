@@ -1,0 +1,33 @@
+@model ChooseTenantViewModel
+@{
+    ViewData["Title"] = "Choose a restaurant";
+}
+
+<h2>Choose a restaurant</h2>
+<p>Your account belongs to more than one restaurant. Pick where you want to work now.</p>
+
+<div class="stack-sm" style="margin-top:var(--s-6)">
+    @foreach (var tenant in Model.Tenants)
+    {
+        <form asp-action="ChooseTenant" method="post">
+            <input type="hidden" name="tenantId" value="@tenant.TenantId" />
+            <button type="submit" class="card" style="width:100%;text-align:left;padding:var(--s-4);cursor:pointer;background:var(--surface);border-color:var(--border)">
+                <div class="between">
+                    <div>
+                        <div style="font-family:var(--font-display);font-size:var(--text-md);font-weight:600">@tenant.TenantName</div>
+                        <div class="muted small mono">@tenant.Role</div>
+                    </div>
+                    <i data-lucide="arrow-right" class="sm"></i>
+                </div>
+            </button>
+        </form>
+    }
+</div>
+
+<div class="auth__foot">
+    <form asp-action="Logout" method="post">
+        <button type="submit" class="link" style="background:none;border:0;border-bottom:1px solid var(--border-strong);cursor:pointer;color:inherit;font:inherit">
+            Sign out
+        </button>
+    </form>
+</div>

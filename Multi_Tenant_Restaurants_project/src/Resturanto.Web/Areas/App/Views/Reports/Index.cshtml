@@ -1,0 +1,212 @@
+@model FinanceReportViewModel
+@{
+    ViewData["Title"] = "Finance reports";
+    var report = Model.Report;
+    var fromValue = Model.From.ToString("yyyy-MM-dd");
+    var toValue = Model.To.ToString("yyyy-MM-dd");
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Accounting · Read-only</div>
+        <h1 class="page__title">Finance reports</h1>
+        <div class="page__sub">Completed payments, discounts, and revenue breakdown by branch and payment method.</div>
+    </div>
+    <div class="page__actions">
+        <span class="pill pill--plain mono">Read-only view</span>
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="align-items:flex-end;gap:var(--s-3)">
+        <div class="field" style="min-width:150px">
+            <label class="label" for="from">From</label>
+            <input class="control" id="from" name="from" type="date" value="@fromValue" />
+        </div>
+
+        <div class="field" style="min-width:150px">
+            <label class="label" for="to">To</label>
+            <input class="control" id="to" name="to" type="date" value="@toValue" />
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="branchId">Branch</label>
+            <select class="control" id="branchId" name="branchId">
+                <option value="">All branches</option>
+                @foreach (var branch in Model.Branches)
+                {
+                    <option value="@branch.BranchId" selected="@(Model.BranchId == branch.BranchId)">@branch.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="paymentMethod">Payment method</label>
+            <select class="control" id="paymentMethod" name="paymentMethod">
+                <option value="">All methods</option>
+                @foreach (var method in Enum.GetValues<Resturanto.Data.Entities.PaymentMethod>())
+                {
+                    <option value="@method" selected="@(Model.PaymentMethod == method)">@method</option>
+                }
+            </select>
+        </div>
+
+        <div class="row">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="filter" class="sm"></i>
+                Apply
+            </button>
+            @if (Model.HasFilters)
+            {
+                <a class="btn btn--ghost" asp-action="Index" asp-route-from="@fromValue" asp-route-to="@toValue">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="grid-4 section">
+    <div class="stat stat--accent">
+        <div class="stat__label">Collected revenue</div>
+        <div class="stat__value">@report.TotalRevenue.ToString("N2") <span class="unit">EGP</span></div>
+        <div class="stat__meta">@report.PaymentCount completed payments</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Completed orders</div>
+        <div class="stat__value">@report.CompletedOrdersCount</div>
+        <div class="stat__meta">In selected date range</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Discounts given</div>
+        <div class="stat__value">@report.TotalDiscounts.ToString("N2") <span class="unit">EGP</span></div>
+        <div class="stat__meta">Excluded from cancelled orders</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Cancelled orders</div>
+        <div class="stat__value">@report.CancelledOrdersCount</div>
+        <div class="stat__meta">No revenue recorded</div>
+    </div>
+</div>
+
+<div class="grid-2 section">
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">By payment method</h2>
+        </div>
+        @if (report.ByMethod.Count == 0)
+        {
+            <div class="card__body small muted">No completed payments in this range.</div>
+        }
+        else
+        {
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th class="num">Payments</th>
+                            <th class="num">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in report.ByMethod)
+                        {
+                            <tr>
+                                <td class="strong">@item.Method</td>
+                                <td class="num">@item.Count</td>
+                                <td class="num mono">@item.TotalAmount.ToString("N2") EGP</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">By branch</h2>
+        </div>
+        @if (report.ByBranch.Count == 0)
+        {
+            <div class="card__body small muted">No branch payments in this range.</div>
+        }
+        else
+        {
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th class="num">Payments</th>
+                            <th class="num">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var branch in report.ByBranch)
+                        {
+                            <tr>
+                                <td class="strong">@branch.BranchName</td>
+                                <td class="num">@branch.PaymentCount</td>
+                                <td class="num mono">@branch.TotalAmount.ToString("N2") EGP</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Payment ledger</h2>
+        <span class="tiny mono muted">@report.Payments.Count shown (latest 200)</span>
+    </div>
+
+    @if (report.Payments.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="file-spreadsheet"></i></div>
+            <h3>No payments found</h3>
+            <p>Adjust the date range or filters to inspect settled payments.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Paid at</th>
+                        <th>Order</th>
+                        <th>Branch</th>
+                        <th>Method</th>
+                        <th>Collected by</th>
+                        <th class="num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in report.Payments)
+                    {
+                        <tr>
+                            <td class="mono small muted">
+                                @(payment.PaidAt.HasValue
+                                    ? DisplayText.Local(payment.PaidAt.Value).ToString("dd MMM yyyy · HH:mm")
+                                    : "—")
+                            </td>
+                            <td class="mono strong">
+                                <a asp-area="App" asp-controller="Orders" asp-action="Details" asp-route-id="@payment.OrderId">
+                                    #@payment.OrderNumber.ToString("0000")
+                                </a>
+                            </td>
+                            <td>@payment.BranchName</td>
+                            <td><span class="pill pill--plain">@payment.Method</span></td>
+                            <td class="small muted">@payment.CollectedByName</td>
+                            <td class="num mono strong">@payment.Amount.ToString("N2") EGP</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

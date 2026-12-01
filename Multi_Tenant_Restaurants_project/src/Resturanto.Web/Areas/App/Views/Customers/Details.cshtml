@@ -1,0 +1,106 @@
+@model CustomerDetailsViewModel
+@{
+    var customer = Model.Customer;
+    ViewData["Title"] = customer.Name;
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Customers</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>@customer.Name</span>
+        </div>
+        <h1 class="page__title">@customer.Name</h1>
+        <div class="page__sub">
+            @(customer.Phone ?? "No phone") · @(customer.Email ?? "No email") · Since @customer.CreatedAt.ToString("dd MMM yyyy")
+        </div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-action="Edit" asp-route-id="@customer.CustomerId">
+            <i data-lucide="pencil" class="sm"></i>
+            Edit customer
+        </a>
+    </div>
+</div>
+
+<div class="grid-3 section">
+    <div class="stat">
+        <div class="stat__label">Orders</div>
+        <div class="stat__value">@customer.OrderCount</div>
+        <div class="stat__meta">Across your visible branches</div>
+    </div>
+    <div class="stat stat--accent">
+        <div class="stat__label">Total spent</div>
+        <div class="stat__value">@customer.TotalSpent.ToString("N2") <span class="unit">EGP</span></div>
+        <div class="stat__meta">Cancelled orders excluded</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Last visit</div>
+        <div class="stat__value" style="font-size:var(--text-lg)">
+            @(customer.Orders.Count > 0 ? DisplayText.Local(customer.Orders[0].CreatedAt).ToString("dd MMM yyyy") : "—")
+        </div>
+        <div class="stat__meta">Most recent order</div>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Order history</h2>
+        <span class="tiny mono muted">@customer.Orders.Count shown</span>
+    </div>
+
+    @if (customer.Orders.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="receipt-text"></i></div>
+            <h3>No orders yet</h3>
+            <p>Orders placed by this customer will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Date</th>
+                        <th>Branch</th>
+                        <th>Type</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th class="num">Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in customer.Orders)
+                    {
+                        <tr>
+                            <td class="mono strong">#@order.OrderNumber.ToString("0000")</td>
+                            <td class="small muted">@DisplayText.Local(order.CreatedAt).ToString("dd MMM yyyy · HH:mm")</td>
+                            <td>@order.BranchName</td>
+                            <td class="small">@DisplayText.OrderTypeLabel(order.OrderType)</td>
+                            <td><span class="pill pill--plain">@order.Source</span></td>
+                            <td><span class="pill @DisplayText.StatusPill(order.Status)">@order.Status</span></td>
+                            <td class="num mono">
+                                @order.TotalAmount.ToString("N2")
+                                @if (order.IsPaid)
+                                {
+                                    <i data-lucide="badge-check" class="sm" style="color:var(--lime);vertical-align:-2px"></i>
+                                }
+                            </td>
+                            <td class="num">
+                                <a class="btn btn--sm btn--ghost" asp-area="App" asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId">
+                                    Open
+                                    <i data-lucide="chevron-right" class="sm"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

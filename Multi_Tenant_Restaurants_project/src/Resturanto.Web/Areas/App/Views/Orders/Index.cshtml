@@ -1,0 +1,168 @@
+@model OrderListViewModel
+@{
+    ViewData["Title"] = "Orders";
+    var fromValue = Model.From.ToString("yyyy-MM-dd");
+    var toValue = Model.To.ToString("yyyy-MM-dd");
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Sales</div>
+        <h1 class="page__title">Orders</h1>
+        <div class="page__sub">Every ticket from the POS and the public site, newest first.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--primary" asp-area="Pos" asp-controller="Terminal" asp-action="Index">
+            <i data-lucide="monitor" class="sm"></i>
+            Open POS
+        </a>
+    </div>
+</div>
+
+<div class="grid-3 section">
+    <div class="stat">
+        <div class="stat__label">Orders in range</div>
+        <div class="stat__value">@Model.Orders.Count</div>
+        <div class="stat__meta">@Model.CompletedCount completed</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Still open</div>
+        <div class="stat__value">@Model.OpenCount</div>
+        <div class="stat__meta">Kitchen or payment pending</div>
+    </div>
+    <div class="stat stat--accent">
+        <div class="stat__label">Completed revenue</div>
+        <div class="stat__value">@Model.CompletedRevenue.ToString("N2") <span class="unit">EGP</span></div>
+        <div class="stat__meta">Cancelled orders excluded</div>
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="align-items:flex-end;gap:var(--s-3)">
+        <div class="field" style="min-width:150px">
+            <label class="label" for="from">From</label>
+            <input class="control" id="from" name="from" type="date" value="@fromValue" />
+        </div>
+
+        <div class="field" style="min-width:150px">
+            <label class="label" for="to">To</label>
+            <input class="control" id="to" name="to" type="date" value="@toValue" />
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="branchId">Branch</label>
+            <select class="control" id="branchId" name="branchId">
+                <option value="">All branches</option>
+                @foreach (var branch in Model.Branches)
+                {
+                    <option value="@branch.BranchId" selected="@(Model.BranchId == branch.BranchId)">@branch.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="status">Status</label>
+            <select class="control" id="status" name="status">
+                <option value="">Any status</option>
+                @foreach (var status in Enum.GetValues<Resturanto.Data.Entities.OrderStatus>())
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@status</option>
+                }
+            </select>
+        </div>
+
+        <div class="field grow" style="min-width:180px">
+            <label class="label" for="search">Order # or customer</label>
+            <input class="control" id="search" name="search" value="@Model.Search" placeholder="0042" />
+        </div>
+
+        <div class="row" style="align-self:flex-end">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="filter" class="sm"></i>
+                Apply
+            </button>
+            @if (Model.HasFilters || Model.From != DateTime.Now.Date || Model.To != DateTime.Now.Date)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Today</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Tickets</h2>
+        <span class="tiny mono muted">@Model.Orders.Count shown</span>
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="receipt-text"></i></div>
+            <h3>No orders in this range</h3>
+            <p>Change the dates or clear the filters. New orders appear here the moment the POS sends them.</p>
+            <a class="btn btn--primary" asp-area="Pos" asp-controller="Terminal" asp-action="Index">
+                <i data-lucide="plus" class="sm"></i>
+                Take an order
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Time</th>
+                        <th>Type</th>
+                        <th>Where</th>
+                        <th>Customer</th>
+                        <th class="num">Items</th>
+                        <th>Status</th>
+                        <th class="num">Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td class="mono strong">#@order.OrderNumber.ToString("0000")</td>
+                            <td class="small muted">@DisplayText.Local(order.CreatedAt).ToString("HH:mm")</td>
+                            <td class="small">@DisplayText.OrderTypeLabel(order.OrderType)</td>
+                            <td class="small muted">
+                                @if (!string.IsNullOrWhiteSpace(order.TableNumber))
+                                {
+                                    <span>Table @order.TableNumber</span>
+                                }
+                                else
+                                {
+                                    <span>@order.BranchName</span>
+                                }
+                            </td>
+                            <td class="small">@(order.CustomerName ?? "—")</td>
+                            <td class="num">@order.ItemCount</td>
+                            <td>
+                                <span class="pill @DisplayText.StatusPill(order.Status)">@order.Status</span>
+                            </td>
+                            <td class="num mono">
+                                @order.TotalAmount.ToString("N2")
+                                @if (order.IsPaid)
+                                {
+                                    <i data-lucide="badge-check" class="sm" style="color:var(--lime);vertical-align:-2px"></i>
+                                }
+                            </td>
+                            <td class="num">
+                                <a class="btn btn--sm btn--ghost" asp-action="Details" asp-route-id="@order.OrderId">
+                                    Open
+                                    <i data-lucide="chevron-right" class="sm"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

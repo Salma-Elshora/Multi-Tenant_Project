@@ -1,0 +1,77 @@
+@{
+    var initials = string.IsNullOrWhiteSpace(CurrentUser.FullName) ? "?" : CurrentUser.FullName.Trim()[..1];
+    var canSeeKitchen = CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+        or Resturanto.Data.Entities.MembershipRole.Manager
+        or Resturanto.Data.Entities.MembershipRole.Kitchen;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @CurrentUser.TenantName · Resturanto POS</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pos.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="pos">
+    <a class="skip-link" href="#pos-main">Skip to content</a>
+
+    <header class="pos-bar">
+        <div class="pos-bar__brand">
+            <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+            <span class="pos-bar__name">Resturanto</span>
+            <span class="pos-bar__tag">POS</span>
+        </div>
+
+        <div class="pos-bar__branch">
+            <i data-lucide="building-2" class="sm"></i>
+            <span id="pos-branch-label">@(ViewData["BranchName"] ?? "Branch")</span>
+        </div>
+
+        <nav class="pos-bar__nav" aria-label="POS navigation">
+            <a class="pos-bar__link" asp-area="App" asp-controller="Dashboard" asp-action="Index">
+                <i data-lucide="layout-dashboard" class="sm"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="pos-bar__link" asp-area="App" asp-controller="Orders" asp-action="Index">
+                <i data-lucide="receipt-text" class="sm"></i>
+                <span>Orders</span>
+            </a>
+            @if (canSeeKitchen)
+            {
+                <a class="pos-bar__link" asp-area="Kitchen" asp-controller="Board" asp-action="Index">
+                    <i data-lucide="chef-hat" class="sm"></i>
+                    <span>Kitchen</span>
+                </a>
+            }
+        </nav>
+
+        <div class="pos-bar__right">
+            <span class="pos-bar__clock mono" id="pos-clock">--:--</span>
+            <span class="user-chip">
+                <span class="avatar">@initials</span>
+                <span>@CurrentUser.FullName</span>
+            </span>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn--icon" title="Sign out" aria-label="Sign out">
+                    <i data-lucide="log-out" class="sm"></i>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="pos-main" id="pos-main">
+        @RenderBody()
+    </main>
+
+    <div class="toast-stack" id="pos-toasts"></div>
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

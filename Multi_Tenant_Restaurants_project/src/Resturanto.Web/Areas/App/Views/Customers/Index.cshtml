@@ -1,0 +1,106 @@
+@model CustomerListViewModel
+@{
+    ViewData["Title"] = "Customers";
+    var hasSearch = !string.IsNullOrWhiteSpace(Model.Search);
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Guests</div>
+        <h1 class="page__title">Customers</h1>
+        <div class="page__sub">Guests from POS and public website orders, with their order history.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--primary" asp-action="Create">
+            <i data-lucide="user-plus" class="sm"></i>
+            New customer
+        </a>
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="gap:var(--s-3);align-items:flex-end">
+        <div class="field grow" style="min-width:220px">
+            <label class="label" for="search">Search name, phone, or email</label>
+            <input class="control" id="search" name="search" value="@Model.Search" placeholder="Mona or 010…" />
+        </div>
+
+        <div class="row">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="search" class="sm"></i>
+                Search
+            </button>
+            @if (hasSearch)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Directory</h2>
+        <span class="tiny mono muted">@Model.Customers.Count shown</span>
+    </div>
+
+    @if (Model.Customers.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="users"></i></div>
+            <h3>@(hasSearch ? "No matching customers" : "No customers yet")</h3>
+            <p>@(hasSearch ? "Try another name or phone number." : "Customers are saved automatically from orders, or you can add one manually.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th class="num">Orders</th>
+                        <th class="num">Total spent</th>
+                        <th>Last order</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="strong">@customer.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(customer.Email))
+                                {
+                                    <div class="tiny muted mono">@customer.Email</div>
+                                }
+                            </td>
+                            <td class="mono small">@(customer.Phone ?? "—")</td>
+                            <td class="num">@customer.OrderCount</td>
+                            <td class="num mono">@customer.TotalSpent.ToString("N2") EGP</td>
+                            <td class="small muted">
+                                @(customer.LastOrderAt.HasValue
+                                    ? DisplayText.Local(customer.LastOrderAt.Value).ToString("dd MMM yyyy")
+                                    : "—")
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost" asp-action="Details" asp-route-id="@customer.CustomerId">
+                                        <i data-lucide="history" class="sm"></i>
+                                        History
+                                    </a>
+                                    <a class="btn btn--sm btn--ghost" asp-action="Edit" asp-route-id="@customer.CustomerId">
+                                        <i data-lucide="pencil" class="sm"></i>
+                                        Edit
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

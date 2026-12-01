@@ -1,0 +1,281 @@
+@model TenantSubscriptionViewModel
+@{
+    ViewData["Title"] = "Plan & subscription";
+    var today = DateTime.UtcNow.Date;
+    var current = Model.Current;
+    int? rawDaysDiff = current is null ? null : (current.EndDate.Date - today).Days;
+    var isExpired = rawDaysDiff is < 0 || (current is not null && current.Status == SubscriptionStatus.Expired);
+    var daysRemaining = rawDaysDiff is null ? (int?)null : Math.Max(0, rawDaysDiff.Value);
+    var totalDays = current is null ? 0 : Math.Max(1, (current.EndDate.Date - current.StartDate.Date).Days);
+    var elapsedDays = current is null ? 0 : Math.Clamp((today - current.StartDate.Date).Days, 0, totalDays);
+    var remainingPct = current is null ? 0 : Math.Clamp(100 - (int)Math.Round(elapsedDays * 100.0 / totalDays), 0, 100);
+
+    var maxBranches = current?.Plan.MaxBranches;
+    var branchPct = maxBranches is > 0
+        ? Math.Clamp((int)Math.Round(Model.CurrentBranches * 100.0 / maxBranches.Value), 0, 100)
+        : 0;
+
+    var maxUsers = current?.Plan.MaxUsers;
+    var userPct = maxUsers is > 0
+        ? Math.Clamp((int)Math.Round(Model.CurrentUsers * 100.0 / maxUsers.Value), 0, 100)
+        : 0;
+
+    string StatusPillClass(SubscriptionStatus status) => status switch
+    {
+        SubscriptionStatus.Active => "pill--sage",
+        SubscriptionStatus.Pending => "pill--amber",
+        SubscriptionStatus.Cancelled or SubscriptionStatus.Expired => "pill--coral",
+        _ => "pill--plain"
+    };
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Subscription · @CurrentUser.TenantName</div>
+        <h1 class="page__title">Plan &amp; subscription</h1>
+        <div class="page__sub">Review your active subscription dates, current resource usage, and available restaurant plans.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-area="App" asp-controller="Dashboard" asp-action="Index">
+            <i data-lucide="arrow-left" class="sm"></i>
+            <span>Back to overview</span>
+        </a>
+    </div>
+</div>
+
+@if (current is not null)
+{
+    <section class="subscription-hero section" aria-labelledby="current-plan-heading">
+        <div class="subscription-hero__top">
+            <span class="subscription-icon" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+            <div class="subscription-hero__badges">
+                <span class="pill @StatusPillClass(current.Status)">@current.Status</span>
+                <span class="pill pill--burnt pill--plain">@current.Plan.BillingPeriod billing</span>
+            </div>
+        </div>
+
+        <div class="subscription-hero__content">
+            <div>
+                <div class="eyebrow">Current plan</div>
+                <h2 id="current-plan-heading">@current.Plan.Name</h2>
+                @if (!string.IsNullOrWhiteSpace(current.Plan.Description))
+                {
+                    <p>@current.Plan.Description</p>
+                }
+            </div>
+            <div class="subscription-price">
+                @current.PriceAtPurchase.ToString("N0") EGP
+                <span>per @current.Plan.BillingPeriod.ToString().ToLowerInvariant()</span>
+            </div>
+        </div>
+
+        <div class="subscription-meta">
+            <div class="subscription-meta__item">
+                <span>Start date</span>
+                <strong class="mono">@current.StartDate.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="subscription-meta__item">
+                <span>End / renewal date</span>
+                <strong class="mono">@current.EndDate.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="subscription-meta__item">
+                <span>Time remaining</span>
+                <strong>
+                    @if (isExpired)
+                    {
+                        var overdue = Math.Abs(rawDaysDiff ?? 0);
+                        @(overdue == 0 ? "Ended today" : $"Ended {overdue} {(overdue == 1 ? "day" : "days")} ago")
+                    }
+                    else if (daysRemaining == 0)
+                    {
+                        <span>Ends today</span>
+                    }
+                    else
+                    {
+                        <span>@daysRemaining @(daysRemaining == 1 ? "day" : "days") left</span>
+                    }
+                </strong>
+                @if (!isExpired)
+                {
+                    <div class="meter meter--burnt" aria-hidden="true" style="margin-top:4px">
+                        <span style="width:@remainingPct%"></span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="subscription-usage">
+            <div class="usage-box">
+                <div class="usage-box__head">
+                    <span class="usage-box__label"><i data-lucide="building-2" class="sm"></i> Branches used</span>
+                    <span class="usage-box__value">@Model.CurrentBranches / @(maxBranches?.ToString() ?? "Unlimited")</span>
+                </div>
+                @if (maxBranches is > 0)
+                {
+                    <div class="meter meter--sage" aria-hidden="true">
+                        <span style="width:@branchPct%"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="tiny muted">No branch limit on this plan.</div>
+                }
+            </div>
+
+            <div class="usage-box">
+                <div class="usage-box__head">
+                    <span class="usage-box__label"><i data-lucide="users" class="sm"></i> Team members</span>
+                    <span class="usage-box__value">@Model.CurrentUsers / @(maxUsers?.ToString() ?? "Unlimited")</span>
+                </div>
+                @if (maxUsers is > 0)
+                {
+                    <div class="meter meter--sage" aria-hidden="true">
+                        <span style="width:@userPct%"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="tiny muted">No team member limit on this plan.</div>
+                }
+            </div>
+        </div>
+
+        <div class="subscription-actions">
+            @if (Model.CanManageRequests)
+            {
+                <form asp-action="RequestRenewal" method="post">
+                    <button type="submit" class="btn btn--primary btn--glass">
+                        <i data-lucide="refresh-cw" class="sm"></i>
+                        <span>Request renewal</span>
+                    </button>
+                    <a class="btn btn--glass" href="#available-plans">
+                        <i data-lucide="arrow-left-right" class="sm"></i>
+                        <span>Change plan</span>
+                    </a>
+                </form>
+            }
+            else
+            {
+                <span class="small muted">Only the restaurant owner can submit renewal or plan change requests.</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.LastRequestSummary) && Model.LastRequestAt.HasValue)
+            {
+                <span class="tiny mono muted">
+                    Latest request (@Model.LastRequestAt.Value.ToString("dd MMM yyyy, HH:mm") UTC): @Model.LastRequestSummary
+                </span>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="alert alert--info section">
+        <i data-lucide="circle-help"></i>
+        <div>
+            <strong>No subscription record found</strong>
+            <div class="small muted">This restaurant does not currently have a subscription attached. Choose a plan below to request activation from the platform team.</div>
+        </div>
+    </div>
+}
+
+<div class="section__head" id="available-plans">
+    <div>
+        <h2 class="card__title">Available plans</h2>
+        <p class="small muted" style="margin:4px 0 0">Compare billing period, branch limits, and team member limits stored in the system.</p>
+    </div>
+    <span class="pill pill--plain mono">@Model.Plans.Count @(Model.Plans.Count == 1 ? "plan" : "plans")</span>
+</div>
+
+@if (Model.Plans.Count == 0)
+{
+    <div class="empty card">
+        <div class="empty__icon"><i data-lucide="layers"></i></div>
+        <h3>No active plans available</h3>
+        <p>Contact the platform administrator for plan availability.</p>
+    </div>
+}
+else
+{
+    <div class="plan-grid">
+        @foreach (var plan in Model.Plans)
+        {
+            var isCurrent = current?.PlanId == plan.PlanId && current.Status == SubscriptionStatus.Active;
+            <article class="plan-card @(isCurrent ? "plan-card--current" : "")">
+                <div class="plan-card__head">
+                    <div>
+                        <span class="eyebrow">@(isCurrent ? "Current plan" : "Available plan")</span>
+                        <h3>@plan.Name</h3>
+                    </div>
+                    @if (isCurrent)
+                    {
+                        <span class="pill pill--sage">Active</span>
+                    }
+                </div>
+
+                <div class="plan-card__price">
+                    @plan.Price.ToString("N0") EGP
+                    <span>per @plan.BillingPeriod.ToString().ToLowerInvariant()</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(plan.Description))
+                {
+                    <p class="muted small" style="margin:0">@plan.Description</p>
+                }
+
+                <ul class="plan-features">
+                    <li>
+                        <i data-lucide="building-2"></i>
+                        <span>@(plan.MaxBranches.HasValue ? $"Up to {plan.MaxBranches.Value} {(plan.MaxBranches.Value == 1 ? "branch" : "branches")}" : "Unlimited branches")</span>
+                    </li>
+                    <li>
+                        <i data-lucide="users"></i>
+                        <span>@(plan.MaxUsers.HasValue ? $"Up to {plan.MaxUsers.Value} {(plan.MaxUsers.Value == 1 ? "team member" : "team members")}" : "Unlimited team members")</span>
+                    </li>
+                    <li>
+                        <i data-lucide="calendar-clock"></i>
+                        <span>@plan.BillingPeriod billing period</span>
+                    </li>
+                </ul>
+
+                <div class="plan-card__foot">
+                    @if (isCurrent)
+                    {
+                        @if (Model.CanManageRequests)
+                        {
+                            <form asp-action="RequestRenewal" method="post">
+                                <button type="submit" class="btn btn--glass plan-card__action">
+                                    <i data-lucide="refresh-cw" class="sm"></i>
+                                    <span>Request renewal</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="btn plan-card__action" aria-disabled="true">Current active plan</span>
+                        }
+                    }
+                    else if (Model.CanManageRequests)
+                    {
+                        <form asp-action="RequestPlanChange" method="post">
+                            <input type="hidden" name="planId" value="@plan.PlanId" />
+                            <button type="submit" class="btn btn--glass plan-card__action">
+                                <i data-lucide="arrow-up-right" class="sm"></i>
+                                <span>Request @plan.Name plan</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="tiny muted">Ask the restaurant owner to request this plan.</span>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}
+
+<p class="subscription-note">
+    <i data-lucide="info" class="sm"></i>
+    <span>Online payment is not processed on this page. Submitting a renewal or plan change sends a request directly to the platform team, who will confirm billing details and activate the update.</span>
+</p>

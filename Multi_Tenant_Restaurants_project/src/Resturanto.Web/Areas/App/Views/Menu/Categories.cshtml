@@ -1,0 +1,137 @@
+@model MenuCategoriesViewModel
+@{
+    ViewData["Title"] = "Menu categories";
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Menu</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>Categories</span>
+        </div>
+        <h1 class="page__title">Categories</h1>
+        <div class="page__sub">Categories group the menu and control the order of sections in the POS.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-action="Categories" asp-route-archived="@(!Model.ShowArchived)">
+            <i data-lucide="@(Model.ShowArchived ? "eye" : "archive")" class="sm"></i>
+            @(Model.ShowArchived ? "Show active" : "Show archived")
+        </a>
+        <a class="btn btn--ghost" asp-action="Index">
+            <i data-lucide="arrow-left" class="sm"></i>
+            Back to menu
+        </a>
+    </div>
+</div>
+
+<form asp-action="CreateCategory" method="post" class="card section">
+    <div class="card__head">
+        <h2 class="card__title">Add a category</h2>
+        <span class="tiny mono muted">e.g. Starters, Grills, Drinks</span>
+    </div>
+    <div class="card__body row-wrap" style="align-items:flex-end">
+        <div class="field grow" style="min-width:200px">
+            <label class="label" for="new-category-name">Name</label>
+            <input class="control" id="new-category-name" name="name" maxlength="100" placeholder="Grills" />
+        </div>
+        <div class="field grow" style="min-width:240px">
+            <label class="label" for="new-category-description">Description <span class="opt">(optional)</span></label>
+            <input class="control" id="new-category-description" name="description" maxlength="500" placeholder="Charcoal grilled plates" />
+        </div>
+        <button class="btn btn--primary" type="submit">
+            <i data-lucide="plus" class="sm"></i>
+            Add category
+        </button>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">@(Model.ShowArchived ? "Archived categories" : "Active categories")</h2>
+        <span class="tiny mono muted">@Model.Categories.Count total</span>
+    </div>
+
+    @if (Model.Categories.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="folder-tree"></i></div>
+            <h3>@(Model.ShowArchived ? "Nothing archived" : "No categories yet")</h3>
+            <p>@(Model.ShowArchived
+                ? "Archived categories will be listed here."
+                : "Add a category above, then create menu items inside it.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="min-width:260px">Category</th>
+                        <th class="num">Items</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr>
+                            <td>
+                                <form asp-action="UpdateCategory" method="post" class="row" style="gap:var(--s-2)">
+                                    <input type="hidden" name="id" value="@category.CategoryId" />
+                                    <input type="hidden" name="description" value="@category.Description" />
+                                    <input class="control" name="name" value="@category.Name" maxlength="100"
+                                           aria-label="Category name" style="height:34px" />
+                                    <button class="btn btn--sm btn--ghost" type="submit" title="Save name">
+                                        <i data-lucide="check" class="sm"></i>
+                                        <span class="sr-only">Save @category.Name</span>
+                                    </button>
+                                </form>
+                                @if (!string.IsNullOrWhiteSpace(category.Description))
+                                {
+                                    <div class="tiny muted" style="margin-top:2px">@category.Description</div>
+                                }
+                            </td>
+                            <td class="num">@category.ItemCount</td>
+                            <td>
+                                @if (category.IsArchived)
+                                {
+                                    <span class="pill">Archived</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill--lime">Active</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <form asp-action="ArchiveCategory" method="post">
+                                        <input type="hidden" name="id" value="@category.CategoryId" />
+                                        <input type="hidden" name="archived" value="@(category.IsArchived ? "false" : "true")" />
+                                        <button type="submit" class="btn btn--sm btn--ghost">
+                                            <i data-lucide="@(category.IsArchived ? "rotate-ccw" : "archive")" class="sm"></i>
+                                            @(category.IsArchived ? "Restore" : "Archive")
+                                        </button>
+                                    </form>
+
+                                    @if (category.ItemCount == 0)
+                                    {
+                                        <form asp-action="DeleteCategory" method="post" data-confirm="Delete this empty category?">
+                                            <input type="hidden" name="id" value="@category.CategoryId" />
+                                            <button type="submit" class="btn btn--sm btn--danger" title="Delete category">
+                                                <i data-lucide="trash-2" class="sm"></i>
+                                                <span class="sr-only">Delete @category.Name</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

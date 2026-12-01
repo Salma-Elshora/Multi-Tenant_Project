@@ -1,0 +1,173 @@
+@model BranchMenuViewModel
+@{
+    ViewData["Title"] = "Branch pricing";
+    var hasFilters = Model.CategoryId.HasValue || !string.IsNullOrWhiteSpace(Model.Search);
+}
+
+<div class="page__head">
+    <div>
+        <div class="crumbs" style="margin-bottom:var(--s-2)">
+            <a asp-action="Index">Menu</a>
+            <i data-lucide="chevron-right" class="sm"></i>
+            <span>Branch pricing</span>
+        </div>
+        <h1 class="page__title">Branch pricing &amp; availability</h1>
+        <div class="page__sub">Override base prices or mark items sold out in a specific branch without changing the rest.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-action="Index">
+            <i data-lucide="arrow-left" class="sm"></i>
+            Back to menu
+        </a>
+    </div>
+</div>
+
+@if (!Model.HasBranches)
+{
+    <section class="card">
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="building-2"></i></div>
+            <h3>No branches available</h3>
+            <p>Create a branch first before configuring per-branch menu overrides.</p>
+            <a class="btn btn--primary" asp-area="App" asp-controller="Branches" asp-action="Index">Go to branches</a>
+        </div>
+    </section>
+}
+else
+{
+    <form method="get" class="card section">
+        <div class="card__body row-wrap" style="gap:var(--s-3);align-items:flex-end">
+            <div class="field" style="min-width:200px">
+                <label class="label" for="branchId">Branch</label>
+                <select class="control" id="branchId" name="branchId">
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <option value="@branch.BranchId" selected="@(Model.BranchId == branch.BranchId)">
+                            @branch.Name @(branch.IsActive ? "" : "(Closed)")
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field" style="min-width:180px">
+                <label class="label" for="categoryId">Category</label>
+                <select class="control" id="categoryId" name="categoryId">
+                    <option value="">All categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId" selected="@(Model.CategoryId == category.CategoryId)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field grow" style="min-width:180px">
+                <label class="label" for="search">Search items</label>
+                <input class="control" id="search" name="search" value="@Model.Search" placeholder="Name contains…" />
+            </div>
+
+            <div class="row">
+                <button class="btn btn--primary" type="submit">
+                    <i data-lucide="search" class="sm"></i>
+                    Apply
+                </button>
+                @if (hasFilters)
+                {
+                    <a class="btn btn--ghost" asp-action="BranchPricing" asp-route-branchId="@Model.BranchId">Clear</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">@Model.BranchName menu</h2>
+            <span class="tiny mono muted">@Model.Items.Count items</span>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="empty">
+                <div class="empty__icon"><i data-lucide="utensils-crossed"></i></div>
+                <h3>No menu items found</h3>
+                <p>@(hasFilters ? "Try another category or clear the search." : "Add items to the menu first.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="card__body card__body--flush table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th class="num">Base price</th>
+                            <th class="num">POS price</th>
+                            <th>Effective status</th>
+                            <th class="num">Branch override</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            var formId = $"branch-item-{item.MenuItemId}";
+                            <tr>
+                                <td>
+                                    <div class="strong">@item.ItemName</div>
+                                    @if (!item.BaseAvailable)
+                                    {
+                                        <div class="tiny muted">Sold out globally in base menu</div>
+                                    }
+                                </td>
+                                <td class="muted">@item.CategoryName</td>
+                                <td class="num mono muted">@item.BasePrice.ToString("N2")</td>
+                                <td class="num mono strong">
+                                    @item.EffectivePrice.ToString("N2")
+                                    @if (item.PriceOverride.HasValue)
+                                    {
+                                        <span class="pill pill--plain tiny" style="margin-left:4px">Custom</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.EffectiveAvailable)
+                                    {
+                                        <span class="pill pill--lime">Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pill pill--amber">Sold out</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form id="@formId" asp-action="SaveBranchItem" method="post" class="row" style="justify-content:flex-end;gap:var(--s-2)">
+                                        <input type="hidden" name="branchId" value="@Model.BranchId" />
+                                        <input type="hidden" name="menuItemId" value="@item.MenuItemId" />
+                                        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+
+                                        <input class="control mono" name="priceOverride" type="number" step="0.01" min="0"
+                                               value="@(item.PriceOverride?.ToString("0.00"))"
+                                               placeholder="@item.BasePrice.ToString("0.00")"
+                                               aria-label="Branch price override for @item.ItemName"
+                                               style="width:110px;height:34px;text-align:right" />
+
+                                        <select class="control" name="isAvailable" aria-label="Branch availability for @item.ItemName" style="width:130px;height:34px">
+                                            <option value="true" selected="@item.BranchAvailable">Available</option>
+                                            <option value="false" selected="@(!item.BranchAvailable)">Sold out</option>
+                                        </select>
+
+                                        <button type="submit" class="btn btn--sm btn--primary">
+                                            <i data-lucide="check" class="sm"></i>
+                                            Save
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

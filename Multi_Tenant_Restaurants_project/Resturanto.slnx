@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Resturanto.Business/Resturanto.Business.csproj" />
+    <Project Path="src/Resturanto.Data/Resturanto.Data.csproj" />
+    <Project Path="src/Resturanto.Web/Resturanto.Web.csproj" />
+  </Folder>
+</Solution>

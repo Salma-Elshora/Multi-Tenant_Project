@@ -1,0 +1,143 @@
+@model PlatformTenantsViewModel
+@{
+    ViewData["Title"] = "Tenants";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status != "all";
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Customers</div>
+        <h1 class="page__title">Tenants</h1>
+        <div class="page__sub">Every restaurant business registered on Resturanto, with its active plan and status.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-area="Platform" asp-controller="Subscriptions" asp-action="Index">
+            <i data-lucide="credit-card" class="sm"></i>
+            Manage subscriptions
+        </a>
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="gap:var(--s-3)">
+        <div class="field grow" style="min-width:220px">
+            <label class="label" for="search">Search tenant</label>
+            <input class="control" id="search" name="search" value="@Model.Search" placeholder="Name or slug…" />
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="status">Status</label>
+            <select class="control" id="status" name="status">
+                <option value="all" selected="@(Model.Status == "all")">All tenants</option>
+                <option value="active" selected="@(Model.Status == "active")">Active</option>
+                <option value="suspended" selected="@(Model.Status == "suspended")">Suspended</option>
+            </select>
+        </div>
+
+        <div class="row" style="align-self:flex-end">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="search" class="sm"></i>
+                Apply
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Registered tenants</h2>
+        <span class="tiny mono muted">@Model.Tenants.Count shown</span>
+    </div>
+
+    @if (Model.Tenants.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="store"></i></div>
+            <h3>@(hasFilters ? "No tenants match these filters" : "No tenants yet")</h3>
+            <p>@(hasFilters ? "Clear the filters to see all tenants." : "Restaurant owners will appear here as soon as they register.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tenant</th>
+                        <th class="num">Branches</th>
+                        <th class="num">Users</th>
+                        <th class="num">Orders</th>
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tenant in Model.Tenants)
+                    {
+                        <tr>
+                            <td>
+                                <div class="strong">@tenant.Name</div>
+                                <div class="tiny mono muted">@tenant.Slug · joined @tenant.CreatedAt.ToString("dd MMM yyyy")</div>
+                            </td>
+                            <td class="num">@tenant.BranchCount</td>
+                            <td class="num">@tenant.ActiveUserCount</td>
+                            <td class="num">@tenant.OrderCount</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(tenant.PlanName))
+                                {
+                                    <div>@tenant.PlanName</div>
+                                    <div class="tiny muted">
+                                        @tenant.SubscriptionStatus
+                                        @if (tenant.SubscriptionEndDate.HasValue)
+                                        {
+                                            <span> · until @tenant.SubscriptionEndDate.Value.ToString("dd MMM yyyy")</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="muted small">None</span>
+                                }
+                            </td>
+                            <td>
+                                @if (tenant.IsActive)
+                                {
+                                    <span class="pill pill--lime">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill--coral">Suspended</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost"
+                                       asp-area="Platform" asp-controller="Subscriptions" asp-action="Index"
+                                       asp-route-tenantId="@tenant.TenantId">
+                                        <i data-lucide="credit-card" class="sm"></i>
+                                        Plan
+                                    </a>
+
+                                    <form asp-action="Toggle" method="post"
+                                          data-confirm="@(tenant.IsActive ? $"Suspend {tenant.Name}? Staff will immediately lose access." : $"Reactivate {tenant.Name}?")">
+                                        <input type="hidden" name="id" value="@tenant.TenantId" />
+                                        <input type="hidden" name="active" value="@(tenant.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="btn btn--sm @(tenant.IsActive ? "btn--danger" : "btn--ghost")">
+                                            <i data-lucide="@(tenant.IsActive ? "ban" : "rotate-ccw")" class="sm"></i>
+                                            @(tenant.IsActive ? "Suspend" : "Activate")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

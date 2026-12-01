@@ -1,0 +1,131 @@
+@model PlatformDashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    var overview = Model.Overview;
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Platform operations</div>
+        <h1 class="page__title">Resturanto at a glance</h1>
+        <div class="page__sub">Every restaurant business running on the platform.</div>
+    </div>
+    <div class="page__actions">
+        <span class="pill pill--plain mono">@DateTime.UtcNow.ToString("yyyy-MM-dd")</span>
+    </div>
+</div>
+
+<div class="grid-4 section">
+    <div class="stat stat--accent">
+        <div class="stat__label">Tenants</div>
+        <div class="stat__value">@overview.TenantCount</div>
+        <div class="stat__meta"><i data-lucide="store" class="sm"></i> @overview.ActiveTenantCount active</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Restaurants</div>
+        <div class="stat__value">@overview.RestaurantCount</div>
+        <div class="stat__meta"><i data-lucide="utensils" class="sm"></i> Across all tenants</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Active subscriptions</div>
+        <div class="stat__value">@overview.ActiveSubscriptionCount</div>
+        <div class="stat__meta"><i data-lucide="credit-card" class="sm"></i> Currently running</div>
+    </div>
+    <div class="stat">
+        <div class="stat__label">Subscription value</div>
+        <div class="stat__value">@overview.SubscriptionValue.ToString("N0") <span class="unit">EGP</span></div>
+        <div class="stat__meta"><i data-lucide="trending-up" class="sm"></i> Per billing period</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">Recent platform activity</h2>
+            <span class="tiny mono muted">Latest 8</span>
+        </div>
+        <div class="card__body">
+            @if (overview.RecentActivity.Count == 0)
+            {
+                <div class="empty" style="padding:var(--s-6) 0">
+                    <div class="empty__icon"><i data-lucide="activity"></i></div>
+                    <h3>No activity yet</h3>
+                    <p>Registrations, tenant suspension and plan changes will be listed here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="feed">
+                    @foreach (var item in overview.RecentActivity)
+                    {
+                        <div class="feed__item">
+                            <div>
+                                <div class="feed__title">@DisplayText.Humanize(item.Action)</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <div class="feed__desc">@item.Description</div>
+                                }
+                            </div>
+                            <div class="feed__meta">
+                                @if (!string.IsNullOrWhiteSpace(item.TenantName))
+                                {
+                                    <span class="who">@item.TenantName</span>
+                                }
+                                <span>@item.CreatedAt.ToString("dd MMM · HH:mm")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="card__title">Platform status</h2>
+            @if (overview.DatabaseConnected)
+            {
+                <span class="pill pill--lime">Database connected</span>
+            }
+            else
+            {
+                <span class="pill pill--coral">Database unreachable</span>
+            }
+        </div>
+        <div class="card__body">
+            <div class="stack-sm">
+                <div class="between">
+                    <span class="muted small">Database</span>
+                    <span class="mono small">SQL Server · @(overview.DatabaseConnected ? "online" : "offline")</span>
+                </div>
+                <div class="between">
+                    <span class="muted small">Schema</span>
+                    <span class="mono small">@overview.LatestMigration</span>
+                </div>
+                <div class="between">
+                    <span class="muted small">Subscription plans</span>
+                    <span class="mono small">@overview.ActivePlanCount active</span>
+                </div>
+                <div class="between">
+                    <span class="muted small">Environment</span>
+                    <span class="mono small">@ViewData["Environment"]</span>
+                </div>
+            </div>
+            <hr />
+            <div class="row-wrap" style="gap:var(--s-2)">
+                <a class="btn btn--sm btn--ghost" asp-area="Platform" asp-controller="Tenants" asp-action="Index">
+                    <i data-lucide="store" class="sm"></i>
+                    Manage tenants
+                </a>
+                <a class="btn btn--sm btn--ghost" asp-area="Platform" asp-controller="Plans" asp-action="Index">
+                    <i data-lucide="layers" class="sm"></i>
+                    Manage plans
+                </a>
+                <a class="btn btn--sm btn--ghost" asp-area="Platform" asp-controller="Subscriptions" asp-action="Index">
+                    <i data-lucide="credit-card" class="sm"></i>
+                    Subscriptions
+                </a>
+            </div>
+        </div>
+    </section>
+</div>

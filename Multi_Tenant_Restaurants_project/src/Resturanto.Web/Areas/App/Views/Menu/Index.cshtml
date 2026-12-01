@@ -1,0 +1,169 @@
+@model MenuIndexViewModel
+@{
+    ViewData["Title"] = "Menu";
+    var hasFilters = Model.CategoryId.HasValue || !string.IsNullOrWhiteSpace(Model.Search);
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Catalogue</div>
+        <h1 class="page__title">Menu</h1>
+        <div class="page__sub">What your branches can sell, with the price the POS will charge.</div>
+    </div>
+    <div class="page__actions">
+        <a class="btn btn--ghost" asp-action="BranchPricing">
+            <i data-lucide="sliders-horizontal" class="sm"></i>
+            Branch pricing
+        </a>
+        <a class="btn btn--ghost" asp-action="Categories">
+            <i data-lucide="folder-tree" class="sm"></i>
+            Categories
+        </a>
+        @if (Model.HasCategories)
+        {
+            <a class="btn btn--primary" asp-action="CreateItem">
+                <i data-lucide="plus" class="sm"></i>
+                New item
+            </a>
+        }
+        else
+        {
+            <a class="btn btn--primary" asp-action="Categories">
+                <i data-lucide="folder-plus" class="sm"></i>
+                Create a category first
+            </a>
+        }
+    </div>
+</div>
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="gap:var(--s-3)">
+        <div class="field grow" style="min-width:220px">
+            <label class="label" for="search">Search items</label>
+            <input class="control" id="search" name="search" value="@Model.Search" placeholder="Name contains…" />
+        </div>
+
+        <div class="field" style="min-width:200px">
+            <label class="label" for="categoryId">Category</label>
+            <select class="control" id="categoryId" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.CategoryId" selected="@(Model.CategoryId == category.CategoryId)">
+                        @category.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="row" style="align-self:flex-end">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="search" class="sm"></i>
+                Apply
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Items</h2>
+        <span class="tiny mono muted">@Model.Items.Count shown</span>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="utensils-crossed"></i></div>
+            <h3>@(hasFilters ? "No items match these filters" : "No menu items yet")</h3>
+            <p>
+                @(hasFilters
+                    ? "Try a different category or clear the search."
+                    : "Add the dishes you sell, grouped into categories, and they will appear in the POS.")
+            </p>
+            @if (!hasFilters && Model.HasCategories)
+            {
+                <a class="btn btn--primary" asp-action="CreateItem">
+                    <i data-lucide="plus" class="sm"></i>
+                    Add the first item
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th class="num">Price</th>
+                        <th>Status</th>
+                        <th class="num">Sold</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="strong">@item.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <div class="tiny muted">@item.Description</div>
+                                }
+                            </td>
+                            <td class="muted">@item.CategoryName</td>
+                            <td class="num mono">@item.Price.ToString("N2")</td>
+                            <td>
+                                @if (item.IsAvailable)
+                                {
+                                    <span class="pill pill--lime">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill--amber">Sold out</span>
+                                }
+                            </td>
+                            <td class="num">@item.OrderCount</td>
+                            <td>
+                                <div class="row" style="justify-content:flex-end;gap:var(--s-1)">
+                                    <a class="btn btn--sm btn--ghost" asp-action="EditItem" asp-route-id="@item.MenuItemId">
+                                        <i data-lucide="pencil" class="sm"></i>
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="ToggleItem" method="post">
+                                        <input type="hidden" name="id" value="@item.MenuItemId" />
+                                        <input type="hidden" name="available" value="@(item.IsAvailable ? "false" : "true")" />
+                                        <button type="submit" class="btn btn--sm btn--ghost">
+                                            <i data-lucide="@(item.IsAvailable ? "flame" : "rotate-ccw")" class="sm"></i>
+                                            @(item.IsAvailable ? "Sold out" : "Available")
+                                        </button>
+                                    </form>
+
+                                    @if (item.OrderCount == 0)
+                                    {
+                                        <form asp-action="DeleteItem" method="post" data-confirm="Delete this menu item?">
+                                            <input type="hidden" name="id" value="@item.MenuItemId" />
+                                            <button type="submit" class="btn btn--sm btn--danger" title="Delete item">
+                                                <i data-lucide="trash-2" class="sm"></i>
+                                                <span class="sr-only">Delete @item.Name</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

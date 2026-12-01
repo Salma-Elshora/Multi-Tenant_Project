@@ -1,0 +1,304 @@
+@model PublicSiteViewModel
+@{
+    Layout = null;
+    var site = Model.Site;
+    var totalItems = site.Categories.Sum(c => c.Items.Count);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@site.RestaurantName · Menu &amp; Order</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <style>
+        :root {
+            --site-primary: @site.PrimaryColor;
+            --site-secondary: @site.SecondaryColor;
+        }
+        .site-hero {
+            background: var(--site-primary);
+            color: var(--site-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: var(--s-8) var(--s-6);
+        }
+        .site-wrap { max-width: 1180px; margin: 0 auto; }
+        .site-hero__title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); margin: var(--s-2) 0; color: var(--site-secondary); }
+        .site-hero__sub { opacity: .82; max-width: 640px; }
+        .site-body { max-width: 1180px; margin: 0 auto; padding: var(--s-6); display: grid; grid-template-columns: 1fr 360px; gap: var(--s-6); align-items: start; }
+        .site-cat { margin-bottom: var(--s-6); }
+        .site-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-3); margin-top: var(--s-3); }
+        .site-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-4); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-3); }
+        .site-item.is-soldout { opacity: .55; }
+        .site-cart { position: sticky; top: var(--s-4); }
+        @@media (max-width: 920px) {
+            .site-body { grid-template-columns: 1fr; }
+            .site-cart { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-hero">
+        <div class="site-wrap between" style="flex-wrap:wrap;gap:var(--s-4)">
+            <div>
+                <div class="tiny mono" style="opacity:.75">/r/@site.Slug · @site.SelectedBranchName</div>
+                <h1 class="site-hero__title">@site.RestaurantName</h1>
+                @if (!string.IsNullOrWhiteSpace(site.Description))
+                {
+                    <p class="site-hero__sub">@site.Description</p>
+                }
+            </div>
+            @if (site.Branches.Count > 1)
+            {
+                <form method="get" action="/r/@site.Slug" class="row" style="gap:var(--s-2)">
+                    <label class="tiny mono" for="branch-switch" style="color:var(--site-secondary)">Branch</label>
+                    <select class="control" id="branch-switch" name="branchId" onchange="this.form.submit()" style="min-width:190px">
+                        @foreach (var branch in site.Branches)
+                        {
+                            <option value="@branch.BranchId" selected="@(branch.BranchId == site.SelectedBranchId)">
+                                @branch.Name
+                            </option>
+                        }
+                    </select>
+                </form>
+            }
+        </div>
+    </header>
+
+    <main class="site-body">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert--error section">
+                    <i data-lucide="alert-circle"></i>
+                    <div>@Model.ErrorMessage</div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(site.AboutText) || !string.IsNullOrWhiteSpace(site.ContactInfo))
+            {
+                <section class="card section">
+                    <div class="card__body stack-sm">
+                        @if (!string.IsNullOrWhiteSpace(site.AboutText))
+                        {
+                            <p style="margin:0">@site.AboutText</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(site.ContactInfo))
+                        {
+                            <div class="tiny mono muted">@site.ContactInfo</div>
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (totalItems == 0)
+            {
+                <section class="card">
+                    <div class="empty">
+                        <div class="empty__icon"><i data-lucide="utensils-crossed"></i></div>
+                        <h3>Menu coming soon</h3>
+                        <p>This restaurant has not added menu items yet.</p>
+                    </div>
+                </section>
+            }
+            else
+            {
+                @foreach (var category in site.Categories)
+                {
+                    <section class="site-cat">
+                        <div class="between">
+                            <h2 style="margin:0;font-size:var(--text-lg)">@category.Name</h2>
+                            <span class="tiny mono muted">@category.Items.Count items</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(category.Description))
+                        {
+                            <div class="small muted">@category.Description</div>
+                        }
+
+                        <div class="site-items">
+                            @foreach (var item in category.Items)
+                            {
+                                <article class="site-item @(item.IsAvailable ? "" : "is-soldout")">
+                                    <div>
+                                        <div class="strong">@item.Name</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                                        {
+                                            <div class="tiny muted" style="margin-top:4px">@item.Description</div>
+                                        }
+                                    </div>
+                                    <div class="between">
+                                        <span class="mono strong">@item.Price.ToString("N2") EGP</span>
+                                        @if (item.IsAvailable)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn--sm btn--primary"
+                                                    data-add-item="@item.MenuItemId"
+                                                    data-item-name="@item.Name"
+                                                    data-item-price="@item.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
+                                                <i data-lucide="plus" class="sm"></i>
+                                                Add
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="pill pill--amber">Sold out</span>
+                                        }
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+            }
+        </div>
+
+        <aside class="card site-cart">
+            <div class="card__head">
+                <h2 class="card__title">Your order</h2>
+                <span class="pill pill--plain mono" id="web-cart-count">0 items</span>
+            </div>
+
+            <form action="/r/@site.Slug/Order" method="post" id="web-order-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="BranchId" value="@site.SelectedBranchId" />
+
+                <div class="card__body stack">
+                    <div id="web-cart-lines" class="stack-sm">
+                        <div class="small muted">Tap "Add" on any dish to start your order.</div>
+                    </div>
+
+                    <div id="web-hidden-lines"></div>
+
+                    <div class="between" style="border-top:1px solid var(--border);padding-top:var(--s-3)">
+                        <span class="strong">Total</span>
+                        <span class="mono strong" id="web-cart-total" style="color:var(--lime)">0.00 EGP</span>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="web-order-type">Order type</label>
+                        <select class="control" id="web-order-type" name="OrderType">
+                            <option value="Takeaway" selected="@(Model.OrderForm.OrderType == "Takeaway")">Takeaway</option>
+                            <option value="Delivery" selected="@(Model.OrderForm.OrderType == "Delivery")">Delivery</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="web-name">Your name</label>
+                        <input class="control" id="web-name" name="CustomerName" value="@Model.OrderForm.CustomerName" maxlength="150" required placeholder="Ahmed Hassan" />
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="web-phone">Phone number</label>
+                        <input class="control mono" id="web-phone" name="CustomerPhone" value="@Model.OrderForm.CustomerPhone" maxlength="30" required placeholder="+20 100 000 0000" />
+                    </div>
+
+                    <div class="field" id="web-address-wrap" hidden>
+                        <label class="label" for="web-address">Delivery address</label>
+                        <input class="control" id="web-address" name="DeliveryAddress" value="@Model.OrderForm.DeliveryAddress" maxlength="300" placeholder="Street, building, floor" />
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="web-notes">Notes <span class="opt">(optional)</span></label>
+                        <input class="control" id="web-notes" name="Notes" value="@Model.OrderForm.Notes" maxlength="500" placeholder="Extra sauce, ring the bell…" />
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block" id="web-submit-btn">
+                        <i data-lucide="send" class="sm"></i>
+                        Place order
+                    </button>
+                </div>
+            </form>
+        </aside>
+    </main>
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script>
+        (function () {
+            var cart = new Map();
+            var linesEl = document.getElementById('web-cart-lines');
+            var hiddenEl = document.getElementById('web-hidden-lines');
+            var countEl = document.getElementById('web-cart-count');
+            var totalEl = document.getElementById('web-cart-total');
+            var typeEl = document.getElementById('web-order-type');
+            var addrWrap = document.getElementById('web-address-wrap');
+
+            function syncOrderType() {
+                addrWrap.hidden = typeEl.value !== 'Delivery';
+            }
+
+            function escapeHtml(text) {
+                return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            function render() {
+                hiddenEl.innerHTML = '';
+                if (cart.size === 0) {
+                    linesEl.innerHTML = '<div class="small muted">Tap "Add" on any dish to start your order.</div>';
+                    countEl.textContent = '0 items';
+                    totalEl.textContent = '0.00 EGP';
+                    return;
+                }
+
+                var html = '';
+                var total = 0;
+                var totalQty = 0;
+                var idx = 0;
+
+                cart.forEach(function (entry) {
+                    total += entry.price * entry.qty;
+                    totalQty += entry.qty;
+                    html += '<div class="between" style="gap:var(--s-2)">' +
+                        '<div><div class="small strong">' + escapeHtml(entry.name) + '</div>' +
+                        '<div class="tiny mono muted">' + entry.price.toFixed(2) + ' × ' + entry.qty + '</div></div>' +
+                        '<div class="row" style="gap:4px">' +
+                        '<button type="button" class="btn btn--sm btn--ghost" data-qty-id="' + entry.id + '" data-qty-delta="-1">−</button>' +
+                        '<span class="mono small">' + entry.qty + '</span>' +
+                        '<button type="button" class="btn btn--sm btn--ghost" data-qty-id="' + entry.id + '" data-qty-delta="1">+</button>' +
+                        '</div></div>';
+
+                    hiddenEl.innerHTML +=
+                        '<input type="hidden" name="Lines[' + idx + '].MenuItemId" value="' + entry.id + '" />' +
+                        '<input type="hidden" name="Lines[' + idx + '].Quantity" value="' + entry.qty + '" />';
+                    idx++;
+                });
+
+                linesEl.innerHTML = html;
+                countEl.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+                totalEl.textContent = total.toFixed(2) + ' EGP';
+            }
+
+            document.addEventListener('click', function (e) {
+                var addBtn = e.target.closest('[data-add-item]');
+                if (addBtn) {
+                    var id = parseInt(addBtn.getAttribute('data-add-item'), 10);
+                    var name = addBtn.getAttribute('data-item-name');
+                    var price = parseFloat(addBtn.getAttribute('data-item-price'));
+                    var current = cart.get(id);
+                    if (current) current.qty += 1;
+                    else cart.set(id, { id: id, name: name, price: price, qty: 1 });
+                    render();
+                    return;
+                }
+
+                var qtyBtn = e.target.closest('[data-qty-id]');
+                if (qtyBtn) {
+                    var qid = parseInt(qtyBtn.getAttribute('data-qty-id'), 10);
+                    var delta = parseInt(qtyBtn.getAttribute('data-qty-delta'), 10);
+                    var item = cart.get(qid);
+                    if (!item) return;
+                    item.qty += delta;
+                    if (item.qty <= 0) cart.delete(qid);
+                    render();
+                }
+            });
+
+            typeEl.addEventListener('change', syncOrderType);
+            syncOrderType();
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        })();
+    </script>
+</body>
+</html>

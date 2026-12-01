@@ -1,0 +1,158 @@
+@model PlatformSubscriptionsViewModel
+@{
+    ViewData["Title"] = "Subscriptions";
+    var hasFilters = Model.TenantId.HasValue || Model.Status.HasValue;
+}
+
+<div class="page__head">
+    <div>
+        <div class="eyebrow">Billing</div>
+        <h1 class="page__title">Subscriptions</h1>
+        <div class="page__sub">Assign or upgrade a tenant's active plan. Changing a plan closes the previous active one.</div>
+    </div>
+</div>
+
+@if (Model.Tenants.Count > 0 && Model.Plans.Count > 0)
+{
+    <form asp-action="Assign" method="post" class="card section">
+        <div class="card__head">
+            <h2 class="card__title">Assign or change plan</h2>
+        </div>
+        <div class="card__body row-wrap" style="gap:var(--s-3);align-items:flex-end">
+            <div class="field grow" style="min-width:200px">
+                <label class="label" for="assign-tenant">Tenant</label>
+                <select class="control" id="assign-tenant" name="tenantId">
+                    @foreach (var tenant in Model.Tenants)
+                    {
+                        <option value="@tenant.TenantId" selected="@(Model.AssignTenantId == tenant.TenantId)">@tenant.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field grow" style="min-width:200px">
+                <label class="label" for="assign-plan">Plan</label>
+                <select class="control" id="assign-plan" name="planId">
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <option value="@plan.PlanId" selected="@(Model.AssignPlanId == plan.PlanId)">
+                            @plan.Name (@plan.Price.ToString("N0") EGP / @plan.BillingPeriod)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field" style="width:150px">
+                <label class="label" for="durationDays">Days <span class="opt">(optional)</span></label>
+                <input class="control mono" id="durationDays" name="durationDays" type="number" min="1" max="3650" placeholder="Auto" />
+            </div>
+
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="check" class="sm"></i>
+                Assign plan
+            </button>
+        </div>
+    </form>
+}
+
+<form method="get" class="card section">
+    <div class="card__body row-wrap" style="gap:var(--s-3);align-items:flex-end">
+        <div class="field grow" style="min-width:200px">
+            <label class="label" for="filter-tenant">Filter by tenant</label>
+            <select class="control" id="filter-tenant" name="tenantId">
+                <option value="">All tenants</option>
+                @foreach (var tenant in Model.Tenants)
+                {
+                    <option value="@tenant.TenantId" selected="@(Model.TenantId == tenant.TenantId)">@tenant.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="field" style="min-width:170px">
+            <label class="label" for="filter-status">Status</label>
+            <select class="control" id="filter-status" name="status">
+                <option value="">Any status</option>
+                @foreach (var st in Enum.GetValues<Resturanto.Data.Entities.SubscriptionStatus>())
+                {
+                    <option value="@st" selected="@(Model.Status == st)">@st</option>
+                }
+            </select>
+        </div>
+
+        <div class="row">
+            <button class="btn btn--primary" type="submit">
+                <i data-lucide="filter" class="sm"></i>
+                Apply
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn--ghost" asp-action="Index">Clear</a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="card">
+    <div class="card__head">
+        <h2 class="card__title">Subscription history</h2>
+        <span class="tiny mono muted">@Model.Subscriptions.Count shown</span>
+    </div>
+
+    @if (Model.Subscriptions.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty__icon"><i data-lucide="credit-card"></i></div>
+            <h3>No subscriptions found</h3>
+            <p>Assign a plan above or clear the active filters.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card__body card__body--flush table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tenant</th>
+                        <th>Plan</th>
+                        <th>Window</th>
+                        <th class="num">Price</th>
+                        <th>Status</th>
+                        <th class="num">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sub in Model.Subscriptions)
+                    {
+                        <tr>
+                            <td class="strong">@sub.TenantName</td>
+                            <td>@sub.PlanName</td>
+                            <td class="mono small muted">@sub.StartDate.ToString("yyyy-MM-dd") → @sub.EndDate.ToString("yyyy-MM-dd")</td>
+                            <td class="num mono">@sub.PriceAtPurchase.ToString("N2") EGP</td>
+                            <td>
+                                <span class="pill @(sub.Status switch
+                                {
+                                    Resturanto.Data.Entities.SubscriptionStatus.Active => "pill--lime",
+                                    Resturanto.Data.Entities.SubscriptionStatus.Pending => "pill--amber",
+                                    Resturanto.Data.Entities.SubscriptionStatus.Cancelled => "pill--coral",
+                                    _ => "pill--plain"
+                                })">@sub.Status</span>
+                            </td>
+                            <td class="num">
+                                @if (sub.Status is Resturanto.Data.Entities.SubscriptionStatus.Active or Resturanto.Data.Entities.SubscriptionStatus.Pending)
+                                {
+                                    <form asp-action="Cancel" method="post"
+                                          data-confirm="Cancel @sub.TenantName's subscription? They will lose plan limits until reassigned.">
+                                        <input type="hidden" name="id" value="@sub.SubscriptionId" />
+                                        <button type="submit" class="btn btn--sm btn--danger">
+                                            <i data-lucide="x" class="sm"></i>
+                                            Cancel
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

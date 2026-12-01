@@ -1,0 +1,131 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string ActiveFor(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var initials = string.IsNullOrWhiteSpace(CurrentUser.FullName) ? "?" : CurrentUser.FullName.Trim()[..1];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Platform · Resturanto</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell shell--platform">
+        <aside class="sidebar" id="sidebar" aria-label="Platform sidebar">
+            <div class="brand">
+                <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                <span class="brand__name">Resturanto</span>
+                <span class="brand__tag">Platform</span>
+                <button class="btn btn--icon sidebar__close" type="button" data-sidebar-close aria-label="Close navigation">
+                    <i data-lucide="x" class="sm"></i>
+                </button>
+            </div>
+
+            <div class="sidebar__tenant">
+                <div class="sidebar__tenant-name">Platform console</div>
+                <div class="sidebar__tenant-role">Operations</div>
+            </div>
+
+            <nav class="nav" aria-label="Platform navigation">
+                <div class="nav__group">
+                    <div class="nav__group-label">Monitor</div>
+                    <a class="nav__link @ActiveFor("Dashboard")" aria-current="@(ActiveFor("Dashboard") == "active" ? "page" : null)" asp-area="Platform" asp-controller="Dashboard" asp-action="Index">
+                        <i data-lucide="gauge"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a class="nav__link @ActiveFor("Activity")" aria-current="@(ActiveFor("Activity") == "active" ? "page" : null)" asp-area="Platform" asp-controller="Activity" asp-action="Index">
+                        <i data-lucide="scroll-text"></i>
+                        <span>Activity</span>
+                    </a>
+                </div>
+
+                <div class="nav__group">
+                    <div class="nav__group-label">Manage</div>
+                    <a class="nav__link @ActiveFor("Tenants")" aria-current="@(ActiveFor("Tenants") == "active" ? "page" : null)" asp-area="Platform" asp-controller="Tenants" asp-action="Index">
+                        <i data-lucide="store"></i>
+                        <span>Tenants</span>
+                    </a>
+                    <a class="nav__link @ActiveFor("Plans")" aria-current="@(ActiveFor("Plans") == "active" ? "page" : null)" asp-area="Platform" asp-controller="Plans" asp-action="Index">
+                        <i data-lucide="layers"></i>
+                        <span>Plans</span>
+                    </a>
+                    <a class="nav__link @ActiveFor("Subscriptions")" aria-current="@(ActiveFor("Subscriptions") == "active" ? "page" : null)" asp-area="Platform" asp-controller="Subscriptions" asp-action="Index">
+                        <i data-lucide="credit-card"></i>
+                        <span>Subscriptions</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar__foot">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="nav__link signout-link" style="border-color:transparent">
+                        <i data-lucide="log-out"></i>
+                        <span>Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="btn btn--icon menu-toggle" type="button" data-sidebar-toggle aria-label="Open navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar__title">
+                    <a class="topbar__brand-link" asp-area="Platform" asp-controller="Dashboard" asp-action="Index">
+                        <span class="topbar__brand-mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+                        <span class="topbar__brand-name">Resturanto</span>
+                    </a>
+                    <span class="topbar__sep" aria-hidden="true">/</span>
+                    <span class="topbar__page-name">@ViewData["Title"]</span>
+                </div>
+                <div class="topbar__actions">
+                    <span class="user-chip">
+                        <span class="avatar">@initials</span>
+                        <span>@CurrentUser.FullName</span>
+                    </span>
+                </div>
+            </header>
+
+            <main class="page" id="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="toast-stack">
+            <div class="toast" data-toast role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span>@success</span>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="toast-stack">
+            <div class="toast toast--error" data-toast role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span>@error</span>
+            </div>
+        </div>
+    }
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

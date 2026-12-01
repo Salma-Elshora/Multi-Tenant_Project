@@ -1,0 +1,65 @@
+@{
+    var initials = string.IsNullOrWhiteSpace(CurrentUser.FullName) ? "?" : CurrentUser.FullName.Trim()[..1];
+    var canSeePos = CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+        or Resturanto.Data.Entities.MembershipRole.Manager
+        or Resturanto.Data.Entities.MembershipRole.Cashier
+        or Resturanto.Data.Entities.MembershipRole.Waiter;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @CurrentUser.TenantName · Resturanto Kitchen</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/kitchen.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="kitchen">
+    <a class="skip-link" href="#kds-board">Skip to content</a>
+
+    <header class="kds-bar">
+        <div class="kds-bar__brand">
+            <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
+            <span class="kds-bar__name">Resturanto</span>
+            <span class="kds-bar__tag">KITCHEN</span>
+        </div>
+
+        <div class="kds-bar__spacer"></div>
+
+        <span class="tiny mono muted" id="kds-connection">live</span>
+        <span class="kds-bar__clock" id="kds-clock">--:--</span>
+
+        @if (canSeePos)
+        {
+            <a class="btn btn--ghost btn--sm" asp-area="Pos" asp-controller="Terminal" asp-action="Index">
+                <i data-lucide="monitor" class="sm"></i>
+                POS
+            </a>
+        }
+
+        <a class="btn btn--ghost btn--sm" asp-area="App" asp-controller="Dashboard" asp-action="Index">
+            <i data-lucide="layout-dashboard" class="sm"></i>
+            Dashboard
+        </a>
+
+        <span class="user-chip">
+            <span class="avatar">@initials</span>
+            <span>@CurrentUser.FullName</span>
+        </span>
+    </header>
+
+    <main class="kds-main" id="kds-main">
+        @RenderBody()
+    </main>
+
+    <div class="toast-stack" id="kds-toasts"></div>
+
+    <script src="~/lib/lucide/lucide.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

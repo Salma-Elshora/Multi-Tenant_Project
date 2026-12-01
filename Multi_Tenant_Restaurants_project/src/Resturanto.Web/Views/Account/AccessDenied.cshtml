@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="empty" style="padding:var(--s-7) 0">
+    <div class="empty__icon"><i data-lucide="shield-off"></i></div>
+    <h3>You do not have access to this page</h3>
+    <p class="muted">
+        Your membership does not include this permission, or it may have been deactivated.
+        If this looks wrong, contact the owner of your restaurant.
+    </p>
+    <div class="row" style="margin-top:var(--s-3)">
+        <a class="btn" asp-controller="Home" asp-action="Index">Back to start</a>
+        <form asp-action="Logout" method="post">
+            <button type="submit" class="btn btn--ghost">Sign out</button>
+        </form>
+    </div>
+</div>
