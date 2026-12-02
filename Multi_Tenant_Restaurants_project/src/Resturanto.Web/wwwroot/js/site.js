@@ -67,5 +67,63 @@
                 }
             });
         });
+
+        // ---- Restaurant website palette and preview ----
+        var primaryColor = document.getElementById('PrimaryColor');
+        var secondaryColor = document.getElementById('SecondaryColor');
+        var restaurantName = document.getElementById('RestaurantName');
+        var description = document.getElementById('Description');
+        var preview = document.querySelector('[data-website-preview]');
+        var previewName = document.querySelector('[data-preview-name]');
+        var previewDescription = document.querySelector('[data-preview-description]');
+        var palettes = document.querySelectorAll('[data-palette]');
+        var heroImageUpload = document.getElementById('HeroImageUpload');
+        var heroPreview = document.querySelector('[data-hero-preview]');
+        var heroPreviewUrl = null;
+
+        function updateWebsitePreview() {
+            if (preview && primaryColor && secondaryColor) {
+                preview.style.setProperty('--preview-ink', primaryColor.value);
+                preview.style.setProperty('--preview-bg', secondaryColor.value);
+            }
+            var primaryValue = document.querySelector('[data-color-value="PrimaryColor"]');
+            var secondaryValue = document.querySelector('[data-color-value="SecondaryColor"]');
+            if (primaryValue && primaryColor) primaryValue.textContent = primaryColor.value.toUpperCase();
+            if (secondaryValue && secondaryColor) secondaryValue.textContent = secondaryColor.value.toUpperCase();
+            if (previewName && restaurantName) previewName.textContent = restaurantName.value || 'Your restaurant';
+            if (previewDescription && description) previewDescription.textContent = description.value || 'Add a short description for your guests.';
+            palettes.forEach(function (palette) {
+                var selected = primaryColor && secondaryColor
+                    && palette.dataset.primary.toLowerCase() === primaryColor.value.toLowerCase()
+                    && palette.dataset.secondary.toLowerCase() === secondaryColor.value.toLowerCase();
+                palette.classList.toggle('is-selected', selected);
+                palette.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+        }
+
+        palettes.forEach(function (palette) {
+            palette.addEventListener('click', function () {
+                if (primaryColor) primaryColor.value = palette.dataset.primary;
+                if (secondaryColor) secondaryColor.value = palette.dataset.secondary;
+                updateWebsitePreview();
+            });
+        });
+        [primaryColor, secondaryColor, restaurantName, description].forEach(function (input) {
+            if (input) input.addEventListener('input', updateWebsitePreview);
+        });
+
+        if (heroImageUpload && heroPreview) {
+            heroImageUpload.addEventListener('change', function () {
+                var file = heroImageUpload.files && heroImageUpload.files[0];
+                if (!file) return;
+                if (heroPreviewUrl) URL.revokeObjectURL(heroPreviewUrl);
+                var image = document.createElement('img');
+                image.alt = 'Selected restaurant hero photo preview';
+                heroPreviewUrl = URL.createObjectURL(file);
+                image.src = heroPreviewUrl;
+                heroPreview.replaceChildren(image);
+            });
+        }
+        updateWebsitePreview();
     });
 })();

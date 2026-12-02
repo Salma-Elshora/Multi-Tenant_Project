@@ -4,98 +4,91 @@
    ============================================================ */
 
 :root {
-  /* Brand */
-  --ink: #111315;
-  --ink-deep: #0B0D0E;
-  --surface: #191C1E;
-  --surface-2: #292D2C;
-  --surface-3: #323736;
-  --border: #2B302F;
-  --border-strong: #3C4241;
-  --cream: #F4F1E8;
-  --cream-warm: #FAF6EC;
-  --muted: #9AA29C;
-  --muted-2: #6E7672;
-  --lime: #D9FF64;
-  --lime-soft: rgba(217, 255, 100, .12);
-  --coral: #FF704D;
-  --coral-soft: rgba(255, 112, 77, .12);
-  --amber: #E8B84B;
-  --amber-soft: rgba(232, 184, 75, .12);
-
-  /* Hospitality & Culinary accents */
-  --burnt: #E47A44;
-  --burnt-bright: #F39B66;
-  --burnt-soft: rgba(228, 122, 68, .14);
-  --burnt-border: rgba(228, 122, 68, .36);
-  --sage: #7EA88B;
-  --sage-soft: rgba(126, 168, 139, .14);
-  --sage-border: rgba(126, 168, 139, .34);
-
-  /* Glassmorphism */
-  --glass-bg: rgba(255, 252, 245, .055);
-  --glass-bg-hover: rgba(255, 252, 245, .10);
-  --glass-bd: rgba(255, 250, 240, .16);
-  --glass-hi: rgba(255, 252, 245, .28);
-
-  /* Typography */
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-ui: 'Inter', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-
-  --text-xs: .75rem;      /* 12 */
-  --text-sm: .8125rem;    /* 13 */
-  --text-base: .9375rem;  /* 15 */
-  --text-md: 1.0625rem;   /* 17 */
-  --text-lg: 1.375rem;    /* 22 */
-  --text-xl: 1.75rem;     /* 28 */
-  --text-2xl: 2.25rem;    /* 36 */
-  --text-3xl: 3rem;       /* 48 */
-
-  /* Spacing (4px scale) */
-  --s-1: 4px;
-  --s-2: 8px;
-  --s-3: 12px;
-  --s-4: 16px;
-  --s-5: 24px;
-  --s-6: 32px;
-  --s-7: 48px;
-  --s-8: 64px;
-
-  /* Shape */
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
-  --r-pill: 999px;
-
-  /* Elevation: used only for overlays, never for ordinary cards */
-  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, .55);
-
-  /* Motion */
-  --ease: cubic-bezier(.2, .7, .3, 1);
-  --fast: 120ms;
-  --normal: 200ms;
-
-  /* Layout */
-  --sidebar-w: 264px;
-  --topbar-h: 64px;
-  --content-max: 1320px;
+    /* Brand */
+    --ink: #111315;
+    --ink-deep: #0B0D0E;
+    --surface: #191C1E;
+    --surface-2: #292D2C;
+    --surface-3: #323736;
+    --border: #30312F;
+    --border-strong: #454743;
+    --cream: #F4F1E8;
+    --cream-warm: #FAF6EC;
+    --muted: #9AA29C;
+    --muted-2: #6E7672;
+    --lime: #D9FF64;
+    --lime-soft: rgba(217, 255, 100, .12);
+    --coral: #FF704D;
+    --coral-soft: rgba(255, 112, 77, .12);
+    --amber: #E8B84B;
+    --amber-soft: rgba(232, 184, 75, .12);
+    /* Hospitality & Culinary accents */
+    --burnt: #E47A44;
+    --burnt-bright: #F39B66;
+    --burnt-soft: rgba(228, 122, 68, .14);
+    --burnt-border: rgba(228, 122, 68, .36);
+    --sage: #7EA88B;
+    --sage-soft: rgba(126, 168, 139, .14);
+    --sage-border: rgba(126, 168, 139, .34);
+    /* Glassmorphism */
+    --glass-bg: rgba(255, 252, 245, .055);
+    --glass-bg-hover: rgba(255, 252, 245, .10);
+    --glass-bd: rgba(255, 250, 240, .16);
+    --glass-hi: rgba(255, 252, 245, .28);
+    /* Typography */
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-ui: 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --text-xs: .75rem; /* 12 */
+    --text-sm: .8125rem; /* 13 */
+    --text-base: .9375rem; /* 15 */
+    --text-md: 1.0625rem; /* 17 */
+    --text-lg: 1.375rem; /* 22 */
+    --text-xl: 1.75rem; /* 28 */
+    --text-2xl: 2.25rem; /* 36 */
+    --text-3xl: 3rem; /* 48 */
+    /* Spacing (4px scale) */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+    /* Shape */
+    --r-xs: 4px;
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 16px;
+    --r-pill: 999px;
+    /* Elevation: used only for overlays, never for ordinary cards */
+    --shadow-overlay: 0 24px 60px rgba(0, 0, 0, .55);
+    /* Motion */
+    --ease: cubic-bezier(.2, .7, .3, 1);
+    --fast: 120ms;
+    --normal: 200ms;
+    /* Layout */
+    --sidebar-w: 264px;
+    --topbar-h: 64px;
+    --content-max: 1320px;
+    --wide-max: 1180px;
+    --page-gutter: clamp(20px, 3.2vw, 48px);
 }
 
 /* The public restaurant site uses the tenant's own light theme. */
 .theme-light {
-  --ink: #FBF9F4;
-  --ink-deep: #F1EDE3;
-  --surface: #FFFFFF;
-  --surface-2: #F4F1E8;
-  --surface-3: #EBE6DA;
-  --border: #E2DCCF;
-  --border-strong: #CFC7B7;
-  --cream: #1A1C1B;
-  --muted: #5E645F;
-  --muted-2: #8A908B;
-  --lime: #111315;
-  --lime-soft: rgba(17, 19, 21, .06);
-  --coral: #C9482A;
+    --ink: #FBF9F4;
+    --ink-deep: #F1EDE3;
+    --surface: #FFFFFF;
+    --surface-2: #F4F1E8;
+    --surface-3: #EBE6DA;
+    --border: #E2DED4;
+    --border-strong: #D0CBBF;
+    --cream: #1A1C1B;
+    --muted: #5E645F;
+    --muted-2: #8A908B;
+    --lime: #111315;
+    --lime-soft: rgba(17, 19, 21, .06);
+    --coral: #C9482A;
 }

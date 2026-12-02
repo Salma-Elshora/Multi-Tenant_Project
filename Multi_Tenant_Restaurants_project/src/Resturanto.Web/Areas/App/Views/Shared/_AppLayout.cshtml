@@ -25,7 +25,6 @@
             <div class="brand">
                 <span class="brand__mark"><partial name="~/Views/Shared/_BrandLogo.cshtml" /></span>
                 <span class="brand__name">Resturanto</span>
-                <span class="brand__tag">RESTAURANT OS</span>
                 <button class="btn btn--icon sidebar__close" type="button" data-sidebar-close aria-label="Close navigation">
                     <i data-lucide="x" class="sm"></i>
                 </button>
@@ -43,7 +42,9 @@
                         <i data-lucide="layout-dashboard"></i>
                         <span>Overview</span>
                     </a>
-                    @if (CurrentUser.Role == Resturanto.Data.Entities.MembershipRole.Owner)
+                    @if (CurrentUser.Role is Resturanto.Data.Entities.MembershipRole.Owner
+                        or Resturanto.Data.Entities.MembershipRole.Manager
+                        or Resturanto.Data.Entities.MembershipRole.Accountant)
                     {
                         <a class="nav__link @ActiveFor("Subscription")" aria-current="@(ActiveFor("Subscription") == "active" ? "page" : null)" asp-area="App" asp-controller="Subscription" asp-action="Index">
                             <i data-lucide="sparkles"></i>
@@ -144,7 +145,14 @@
                 </div>
                 <div class="topbar__actions">
                     <span class="user-chip">
-                        <span class="avatar">@initials</span>
+                        @if (!string.IsNullOrWhiteSpace(CurrentUser.ProfileImageUrl))
+                        {
+                            <img class="avatar avatar--image" src="@CurrentUser.ProfileImageUrl" alt="" />
+                        }
+                        else
+                        {
+                            <span class="avatar">@initials</span>
+                        }
                         <span>@CurrentUser.FullName</span>
                     </span>
                 </div>
