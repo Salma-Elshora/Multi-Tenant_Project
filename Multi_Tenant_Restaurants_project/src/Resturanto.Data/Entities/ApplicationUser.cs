@@ -6,7 +6,7 @@ namespace Resturanto.Data.Entities;
 /// <summary>
 /// The platform user. We do not use Identity roles: a user's role always belongs
 /// to a tenant, so it lives on <see cref="Membership"/> instead.
-/// </summary>
+/// </summary
 public class ApplicationUser : IdentityUser<Guid>
 {
     [MaxLength(150)]
