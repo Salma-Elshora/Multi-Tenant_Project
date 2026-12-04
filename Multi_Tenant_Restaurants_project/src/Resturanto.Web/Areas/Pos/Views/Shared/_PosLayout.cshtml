@@ -53,7 +53,14 @@
         <div class="pos-bar__right">
             <span class="pos-bar__clock mono" id="pos-clock">--:--</span>
             <span class="user-chip">
-                <span class="avatar">@initials</span>
+                @if (!string.IsNullOrWhiteSpace(CurrentUser.ProfileImageUrl))
+                {
+                    <img class="avatar avatar--image" src="@CurrentUser.ProfileImageUrl" alt="" />
+                }
+                else
+                {
+                    <span class="avatar">@initials</span>
+                }
                 <span>@CurrentUser.FullName</span>
             </span>
             <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
