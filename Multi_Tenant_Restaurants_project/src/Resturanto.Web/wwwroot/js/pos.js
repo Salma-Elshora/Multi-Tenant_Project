@@ -259,16 +259,16 @@
 
                 row.innerHTML =
                     '<div>' +
-                        '<div class="pos-line__name">' + escapeHtml(line.item.name) + '</div>' +
-                        '<div class="pos-line__meta">' + format(line.item.price) + ' × ' + line.quantity + '</div>' +
+                    '<div class="pos-line__name">' + escapeHtml(line.item.name) + '</div>' +
+                    '<div class="pos-line__meta">' + format(line.item.price) + ' × ' + line.quantity + '</div>' +
                     '</div>' +
                     '<div class="pos-line__right">' +
-                        '<div class="pos-line__total">' + format(line.item.price * line.quantity) + '</div>' +
-                        '<div class="pos-qty">' +
-                            '<button type="button" data-dec aria-label="Remove one"><i data-lucide="minus" class="sm"></i></button>' +
-                            '<span>' + line.quantity + '</span>' +
-                            '<button type="button" data-inc aria-label="Add one"><i data-lucide="plus" class="sm"></i></button>' +
-                        '</div>' +
+                    '<div class="pos-line__total">' + format(line.item.price * line.quantity) + '</div>' +
+                    '<div class="pos-qty">' +
+                    '<button type="button" data-dec aria-label="Remove one"><i data-lucide="minus" class="sm"></i></button>' +
+                    '<span>' + line.quantity + '</span>' +
+                    '<button type="button" data-inc aria-label="Add one"><i data-lucide="plus" class="sm"></i></button>' +
+                    '</div>' +
                     '</div>';
 
                 row.querySelector('[data-dec]').addEventListener('click', function () {
