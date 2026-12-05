@@ -4,4 +4,8 @@
     <Project Path="src/Resturanto.Data/Resturanto.Data.csproj" />
     <Project Path="src/Resturanto.Web/Resturanto.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Restauranto.Tests/">
+    <File Path="OrderFlowTests.cs" />
+  </Folder>
 </Solution>
