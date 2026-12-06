@@ -19,6 +19,7 @@
     <form asp-action="@(Model.IsEdit ? "EditItem" : "CreateItem")"
           asp-route-id="@(Model.IsEdit ? Model.MenuItemId : null)"
           method="post"
+          enctype="multipart/form-data"
           class="card">
         <div class="card__body">
             <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
@@ -42,6 +43,17 @@
                     <label class="label" asp-for="Description">Description <span class="opt">(optional)</span></label>
                     <textarea class="control" asp-for="Description" placeholder="Charcoal grilled, served with rice and tahini"></textarea>
                     <span class="field-error" asp-validation-for="Description"></span>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="ImageUpload"></label>
+                    @if (!string.IsNullOrWhiteSpace(Model.CurrentImage))
+                    {
+                    <img src="@Model.CurrentImage" alt="Current photo of @Model.Name" style="width:180px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md);margin-bottom:var(--s-2)" />
+                    }
+                    <input class="control" asp-for="ImageUpload" type="file" accept="image/jpeg,image/png,image/webp" />
+                    <div class="tiny muted">JPG, PNG, or WebP · up to 5 MB</div>
+                    <span class="field-error" asp-validation-for="ImageUpload"></span>
                 </div>
 
                 <div class="field" style="max-width:220px">
