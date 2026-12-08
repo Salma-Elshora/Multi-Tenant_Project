@@ -36,8 +36,8 @@
     </div>
 }
 
-<div style="max-width:760px">
-    <form asp-action="Index" method="post" class="card">
+<div style="max-width:960px">
+    <form asp-action="Index" method="post" enctype="multipart/form-data" class="card">
         <div class="card__body">
             <div asp-validation-summary="ModelOnly" class="validation-summary" style="margin-bottom:var(--s-4)"></div>
 
@@ -58,27 +58,70 @@
                 </div>
 
                 <div class="field">
+                    <span class="label">Choose a color palette</span>
+                    <div class="palette-grid" role="group" aria-label="Restaurant website color palettes">
+                        <button type="button" class="palette-swatch" data-palette data-primary="#2E4B3F" data-secondary="#F4EFE7" aria-label="Olive and cream">
+                            <span style="background:#2E4B3F"></span><span style="background:#F4EFE7"></span><b>Olive</b>
+                        </button>
+                        <button type="button" class="palette-swatch" data-palette data-primary="#7A3E32" data-secondary="#F6EBDD" aria-label="Terracotta and sand">
+                            <span style="background:#7A3E32"></span><span style="background:#F6EBDD"></span><b>Terracotta</b>
+                        </button>
+                        <button type="button" class="palette-swatch" data-palette data-primary="#243B53" data-secondary="#F2F4F1" aria-label="Navy and chalk">
+                            <span style="background:#243B53"></span><span style="background:#F2F4F1"></span><b>Navy</b>
+                        </button>
+                        <button type="button" class="palette-swatch" data-palette data-primary="#4B2D43" data-secondary="#F7EFF2" aria-label="Plum and pearl">
+                            <span style="background:#4B2D43"></span><span style="background:#F7EFF2"></span><b>Plum</b>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field">
                     <label class="label" asp-for="Description">Tagline / short description <span class="opt">(optional)</span></label>
                     <input class="control" asp-for="Description" placeholder="Wood-fired grill & fresh Egyptian plates" />
                     <span class="field-error" asp-validation-for="Description"></span>
                 </div>
 
-                <div class="grid-2">
+                <div class="grid-2 website-color-fields">
                     <div class="field">
                         <label class="label" asp-for="PrimaryColor"></label>
-                        <div class="row" style="gap:var(--s-2)">
-                            <input class="control mono" asp-for="PrimaryColor" maxlength="7" />
+                        <div class="website-color-control">
+                            <input class="website-color-picker" asp-for="PrimaryColor" type="color" aria-label="Choose primary color" />
+                            <span class="mono small" data-color-value="PrimaryColor">@Model.PrimaryColor</span>
                         </div>
                         <span class="field-error" asp-validation-for="PrimaryColor"></span>
                     </div>
 
                     <div class="field">
                         <label class="label" asp-for="SecondaryColor"></label>
-                        <div class="row" style="gap:var(--s-2)">
-                            <input class="control mono" asp-for="SecondaryColor" maxlength="7" />
+                        <div class="website-color-control">
+                            <input class="website-color-picker" asp-for="SecondaryColor" type="color" aria-label="Choose accent and background color" />
+                            <span class="mono small" data-color-value="SecondaryColor">@Model.SecondaryColor</span>
                         </div>
                         <span class="field-error" asp-validation-for="SecondaryColor"></span>
                     </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" asp-for="HeroImageUpload">Restaurant hero image <span class="opt">(optional)</span></label>
+                    <div class="website-hero-upload">
+                        <label class="website-image-picker" for="HeroImageUpload">
+                            <i data-lucide="image-up"></i>
+                            <span>Choose a restaurant photo</span>
+                            <small>JPG, PNG, or WebP · up to 5 MB</small>
+                            <input asp-for="HeroImageUpload" type="file" accept="image/jpeg,image/png,image/webp" />
+                        </label>
+                        <div class="website-hero-preview" data-hero-preview>
+                            @if (!string.IsNullOrWhiteSpace(Model.CurrentHeroImageUrl))
+                            {
+                                <img src="@Model.CurrentHeroImageUrl" alt="Current restaurant hero photo" />
+                            }
+                            else
+                            {
+                                <span><i data-lucide="image" class="sm"></i> Preview will appear here</span>
+                            }
+                        </div>
+                    </div>
+                    <span class="field-error" asp-validation-for="HeroImageUpload"></span>
                 </div>
 
                 <div class="field">
@@ -91,6 +134,35 @@
                     <label class="label" asp-for="ContactInfo">Contact info <span class="opt">(optional)</span></label>
                     <input class="control" asp-for="ContactInfo" placeholder="Hotline: 19000 · Open daily 12:00 – 01:00" />
                     <span class="field-error" asp-validation-for="ContactInfo"></span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label class="label" asp-for="Phone"></label>
+                        <input class="control" asp-for="Phone" placeholder="+20 100 000 0000" />
+                        <span class="field-error" asp-validation-for="Phone"></span>
+                    </div>
+                    <div class="field">
+                        <label class="label" asp-for="WhatsAppNumber"></label>
+                        <input class="control" asp-for="WhatsAppNumber" placeholder="+20 100 000 0000" />
+                        <span class="field-error" asp-validation-for="WhatsAppNumber"></span>
+                    </div>
+                    <div class="field">
+                        <label class="label" asp-for="FacebookUrl"></label>
+                        <input class="control" asp-for="FacebookUrl" type="url" placeholder="https://facebook.com/your-restaurant" />
+                        <span class="field-error" asp-validation-for="FacebookUrl"></span>
+                    </div>
+                    <div class="field">
+                        <label class="label" asp-for="InstagramUrl"></label>
+                        <input class="control" asp-for="InstagramUrl" type="url" placeholder="https://instagram.com/your-restaurant" />
+                        <span class="field-error" asp-validation-for="InstagramUrl"></span>
+                    </div>
+                </div>
+
+                <div class="website-preview" data-website-preview>
+                    <span class="tiny mono muted">LIVE PREVIEW</span>
+                    <strong data-preview-name>@Model.RestaurantName</strong>
+                    <span data-preview-description>@Model.Description</span>
                 </div>
 
                 <label class="row" style="gap:var(--s-2);cursor:pointer">
