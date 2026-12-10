@@ -1,4 +1,4 @@
-﻿namespace Resturanto.Tests;
+namespace Resturanto.Tests;
 
 /// <summary>
 /// One shared application instance for every integration test.
